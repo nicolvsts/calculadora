@@ -1066,7 +1066,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v1.46</span>
+              Scratchpad <span id="app-version" class="version-tag">v1.48</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -1602,7 +1602,7 @@
 
   <script>
     // Versión actual de la aplicación (v1.xx para correcciones y mejoras incrementales)
-    const APP_VERSION = 'v1.46';
+    const APP_VERSION = 'v1.48';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -1803,6 +1803,7 @@
     }
 
     function focusEntryBar() {
+      if (modalNav.isOpen) return;
       selectedHistoryIndex = -1;
       highlightHistoryRow();
       updateEntryActiveState();
@@ -1827,6 +1828,14 @@
       if (!mf.__moveOutBound) {
         mf.__moveOutBound = true;
         mf.addEventListener('move-out', (e) => e.preventDefault());
+        ['beforeinput', 'paste', 'drop'].forEach((evtName) => {
+          mf.addEventListener(evtName, (e) => {
+            if (modalNav.isOpen) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          }, true);
+        });
         mf.addEventListener('selection-change', () => {
           scheduleUpdateActiveIntegralPill();
           scheduleScrollCaretIntoView();
@@ -2281,6 +2290,7 @@
      * Inserta una expresión o plantilla LaTeX 2D con cajas editables (#?) en el <math-field>
      */
     function insertLatex(latexSnippet) {
+      if (modalNav.isOpen) return;
       clearParenHighlights();
       pushUndoState();
       focusEntryBar();
@@ -2556,6 +2566,10 @@
       modalTitleEl.textContent = title;
       modalBodyEl.innerHTML = '';
       modalNav.isOpen = true;
+      mf.readOnly = true;
+      try {
+        if (typeof mf.blur === 'function') mf.blur();
+      } catch (_) {}
       modalNav.mode = options.mode || 'list';
       modalNav.cols = options.cols || 4;
       modalNav.onBack = options.onBack || null;
@@ -2580,6 +2594,7 @@
       closeHelpPopover();
       modalEl.classList.remove('open');
       modalNav.isOpen = false;
+      mf.readOnly = false;
       modalNav.items = [];
       modalNav.onBack = null;
       modalNav.onSwitchTab = null;
@@ -3541,7 +3556,7 @@
             { name: 'crossP(u, v)', latex: '\\mathrm{crossP}\\left(\\left[#?, #?, #?\\right], \\left[#?, #?, #?\\right]\\right)', desc: 'Producto vectorial' },
             { name: 'cSolve(eq, var)', latex: '\\mathrm{cSolve}\\left(#?=#?, x\\right)', desc: 'Resuelve en complejos' },
             { name: 'cZeros(expr, var)', latex: '\\mathrm{cZeros}\\left(#?, x\\right)', desc: 'Raíces complejas' },
-            { name: 'Define f(x) = expr', latex: '\\mathrm{Define}\\ f\\left(x\\right)=#?', desc: 'Define función o variable' },
+            { name: 'Define f(x) = expr', latex: '\\mathrm{Define}\\ f\\left(#?\\right)=\\boxed{#?}', desc: 'Define función o variable' },
             { name: 'DelVar x', latex: '\\mathrm{DelVar}\\ #?', desc: 'Borra variable de memoria' },
             { name: 'deSolve(ode, x, y)', latex: "\\mathrm{deSolve}\\left(y'=#?, x, y\\right)", desc: 'Ecuación diferencial' },
             { name: 'det(matriz)', latex: '\\mathrm{det}\\left(#?\\right)', desc: 'Determinante de matriz' },
@@ -3624,8 +3639,8 @@
           {
             shortcut: '1', label: '1: Definir',
             iconSvg: menuIcon('<circle cx="3.8" cy="5.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="3.8" cy="10.5" r="1.25" fill="currentColor" stroke="none"/><line x1="7.5" y1="6" x2="14" y2="6" stroke-width="1.8"/><line x1="7.5" y1="10" x2="14" y2="10" stroke-width="1.8"/>'),
-            latex: '\\mathrm{Define}\\ f\\left(x\\right)=#?',
-            help: { desc: 'Guarda una función o variable personalizada en memoria para reutilizarla en cálculos posteriores.', syntaxLatex: '\\mathrm{Define}\\ f(x)=\\text{expresión}', exampleLatex: '\\mathrm{Define}\\ f(x)=x^2+1 \\;\\Rightarrow\\; f(3)=10' }
+            latex: '\\mathrm{Define}\\ f\\left(#?\\right)=\\boxed{#?}',
+            help: { desc: 'Guarda una función o variable personalizada en memoria para reutilizarla en cálculos posteriores.', syntaxLatex: '\\mathrm{Define}\\ f(\\square)=\\square', exampleLatex: '\\mathrm{Define}\\ f(x)=x^2+1 \\;\\Rightarrow\\; f(3)=10' }
           },
           {
             shortcut: '2', label: '2: Borrar variable',
@@ -4544,6 +4559,27 @@
             }
           }
 
+          // Al salir de un paréntesis seguido de '=' y una expresión/píldora (ej. Define f(#?)=\boxed{#?}),
+          // saltar directamente al recuadro de escritura de la función tras el '='
+          if (parent.type === 'leftright' && branchName === 'body') {
+            let sib = parent.rightSibling;
+            while (sib && sib.type === 'spacing') sib = sib.rightSibling;
+            if (sib && sib.value === '=') {
+              sib = sib.rightSibling;
+              while (sib && sib.type === 'spacing') sib = sib.rightSibling;
+              if (sib) {
+                if (sib.type === 'enclose' && Array.isArray(sib.body)) {
+                  return focusIntegralBranch(model, sib.body, 'end');
+                }
+                const sibPhs = collectSubtreePlaceholders([sib]);
+                if (sibPhs.length > 0) {
+                  setModelCursor(model, model.offsetOf(sibPhs[0]));
+                  return true;
+                }
+              }
+            }
+          }
+
           setModelCursor(model, model.offsetOf(parent));
           return true;
         } else {
@@ -4555,6 +4591,19 @@
           }
           if (branchName === 'superscript' && parent.subscript) {
             return focusIntegralBranch(model, parent.subscript, 'end');
+          }
+          // Al retroceder con Shift+Tab / ctrl+Tab desde una píldora tras '=' (ej. Define f(x)=\boxed{...}),
+          // volver directamente dentro de los paréntesis de la variable f(...)
+          if (parent.type === 'enclose' && branchName === 'body') {
+            let sib = parent.leftSibling;
+            while (sib && sib.type === 'spacing') sib = sib.leftSibling;
+            if (sib && sib.value === '=') {
+              sib = sib.leftSibling;
+              while (sib && sib.type === 'spacing') sib = sib.leftSibling;
+              if (sib && sib.type === 'leftright' && Array.isArray(sib.body)) {
+                return focusIntegralBranch(model, sib.body, 'end');
+              }
+            }
           }
           const beforeOffset = parent.leftSibling ? model.offsetOf(parent.leftSibling) : 0;
           setModelCursor(model, Math.max(0, beforeOffset));
@@ -4795,7 +4844,12 @@
           return;
 
         case 'esc':
-          if (isCtrl) {
+          if (modalNav.isOpen) {
+            if (!isCtrl) {
+              if (modalNav.onBack) modalNav.onBack();
+              else closeModal();
+            }
+          } else if (isCtrl) {
             if (undoStack.length > 1) {
               undoStack.pop();
               setMfLatex(undoStack[undoStack.length - 1] || '');
@@ -4803,9 +4857,6 @@
               setMfLatex('');
             }
             focusEntryBar();
-          } else if (modalNav.isOpen) {
-            if (modalNav.onBack) modalNav.onBack();
-            else closeModal();
           } else if (selectedHistoryIndex !== -1) {
             focusEntryBar();
           } else {
@@ -4949,8 +5000,12 @@
           return;
 
         case 'var':
-          if (isCtrl) insertLatex('\\to ');
-          else openVarsModal();
+          if (isCtrl) {
+            if (modalNav.isOpen) return;
+            insertLatex('\\to ');
+          } else {
+            openVarsModal();
+          }
           return;
 
         case 'del':
@@ -4978,7 +5033,7 @@
 
         case 'equals':
           if (isCtrl) openRelationsPalette();
-          else insertLatex('=');
+          else if (!modalNav.isOpen) insertLatex('=');
           return;
 
         case 'trig':
@@ -4987,8 +5042,8 @@
           return;
 
         case 'power':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('^');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('^');
             return;
           }
           if (isCtrl) insertLatex('\\sqrt[#?]{#?}');
@@ -4996,8 +5051,8 @@
           return;
 
         case 'square':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('^2');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('^2');
             return;
           }
           if (isCtrl) insertLatex('\\sqrt{#?}');
@@ -5005,18 +5060,20 @@
           return;
 
         case 'exp':
+          if (modalNav.isOpen) return;
           if (isCtrl) insertLatex('\\ln\\left(#?\\right)');
           else insertLatex('\\exponentialE^{#?}');
           return;
 
         case 'tenpow':
+          if (modalNav.isOpen) return;
           if (isCtrl) insertLatex('\\log_{#?}\\left(#?\\right)');
           else insertLatex('10^{#?}');
           return;
 
         case 'lparen':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('(');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('(');
             return;
           }
           if (isCtrl) insertLatex('\\left[#?\\right]');
@@ -5028,8 +5085,8 @@
           return;
 
         case 'rparen':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction(')');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction(')');
             return;
           }
           if (isCtrl) insertLatex('\\left\\{#?\\right\\}');
@@ -5041,8 +5098,8 @@
           return;
 
         case 'dot':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('.');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('.');
             return;
           }
           if (isCtrl) insertLatex(lastCapturedLatex);
@@ -5050,8 +5107,8 @@
           return;
 
         case 'neg':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('-');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('-');
             return;
           }
           if (isCtrl) insertLatex('\\mathrm{Ans}');
@@ -5059,8 +5116,12 @@
           return;
 
         case 'templates':
-          if (isCtrl) insertLatex(':=');
-          else openTemplatesPalette();
+          if (isCtrl) {
+            if (modalNav.isOpen) return;
+            insertLatex(':=');
+          } else {
+            openTemplatesPalette();
+          }
           return;
 
         case 'catalog':
@@ -5069,8 +5130,8 @@
           return;
 
         case 'mul':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('*');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('*');
             return;
           }
           if (isCtrl) showToast('Sin acción asignada');
@@ -5078,8 +5139,8 @@
           return;
 
         case 'div':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('/');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('/');
             return;
           }
           if (isCtrl) insertLatex('\\frac{#0}{#?}');
@@ -5087,8 +5148,8 @@
           return;
 
         case 'plus':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('+');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('+');
             return;
           }
           if (isCtrl) showToast('Sin acción asignada');
@@ -5096,8 +5157,8 @@
           return;
 
         case 'minus':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('-');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('-');
             return;
           }
           if (isCtrl) showToast('Sin acción asignada');
@@ -5117,16 +5178,17 @@
           return;
 
         case 'ee':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('e');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('e');
             return;
           }
           insertLatex('\\cdot 10^{#?}');
           return;
 
         case 'pi':
-          if (modalNav.isOpen && typeof modalNav.onKeyAction === 'function') {
-            modalNav.onKeyAction('π');
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction('π');
+            else if (!isCtrl) openPiPalette();
             return;
           }
           if (isCtrl) insertLatex('\\pi ');
@@ -5134,6 +5196,7 @@
           return;
 
         case 'comma':
+          if (modalNav.isOpen) return;
           insertLatex(', ');
           return;
 
@@ -5154,6 +5217,7 @@
           return;
 
         case 'space':
+          if (modalNav.isOpen) return;
           insertLatex('\\ ');
           return;
       }
@@ -5215,9 +5279,9 @@
               } else {
                 match.click();
               }
-              return;
             }
           }
+          return;
         }
         insertLatex(digit);
       });
@@ -5230,29 +5294,31 @@
         const wasCtrl = ctrlActive;
         setCtrl(false);
         const rawLetter = el.dataset.letter;
-        if (modalNav.isOpen && modalNav.mode === 'list') {
-          if (typeof modalNav.onKeyAction === 'function') {
-            const ch = shiftMode !== 'OFF' ? rawLetter.toUpperCase() : rawLetter.toLowerCase();
-            if (shiftMode === 'ONCE') setShift('OFF');
-            modalNav.onKeyAction(ch);
-            return;
-          }
-          const match = modalNav.items.find((it) => it.dataset.shortcut === rawLetter.toLowerCase());
-          if (match) {
-            if (wasCtrl) {
-              if (typeof match.openHelp === 'function') {
-                const matchIdx = modalNav.items.indexOf(match);
-                if (matchIdx >= 0) {
-                  modalNav.focusIndex = matchIdx;
-                  updateModalFocus();
-                }
-                match.openHelp();
-              }
-            } else {
-              match.click();
+        if (modalNav.isOpen) {
+          if (modalNav.mode === 'list') {
+            if (typeof modalNav.onKeyAction === 'function') {
+              const ch = shiftMode !== 'OFF' ? rawLetter.toUpperCase() : rawLetter.toLowerCase();
+              if (shiftMode === 'ONCE') setShift('OFF');
+              modalNav.onKeyAction(ch);
+              return;
             }
-            return;
+            const match = modalNav.items.find((it) => it.dataset.shortcut === rawLetter.toLowerCase());
+            if (match) {
+              if (wasCtrl) {
+                if (typeof match.openHelp === 'function') {
+                  const matchIdx = modalNav.items.indexOf(match);
+                  if (matchIdx >= 0) {
+                    modalNav.focusIndex = matchIdx;
+                    updateModalFocus();
+                  }
+                  match.openHelp();
+                }
+              } else {
+                match.click();
+              }
+            }
           }
+          return;
         }
         const ch = shiftMode !== 'OFF' ? rawLetter.toUpperCase() : rawLetter.toLowerCase();
         if (shiftMode === 'ONCE') setShift('OFF');
@@ -5263,6 +5329,13 @@
     // Soporte de teclado físico de computador (incluyendo navegación del menú, historial y plantillas 2D)
     window.addEventListener('keydown', (e) => {
       if (modalNav.isOpen) {
+        const isBrowserShortcut = (e.ctrlKey || e.metaKey) && ['r', 'R', 'l', 'L', 't', 'T', 'w', 'W'].includes(e.key);
+        const blockTypingKey = () => {
+          if (!isBrowserShortcut && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        };
         if (isHelpPopoverOpen) {
           if (e.key === 'Escape') {
             e.preventDefault();
@@ -5274,8 +5347,9 @@
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
             helpBodyEl.scrollTop -= 28;
-          } else {
+          } else if (!isBrowserShortcut) {
             e.preventDefault();
+            e.stopPropagation();
           }
           return;
         }
@@ -5293,6 +5367,7 @@
             modalNav.onKeyAction(e.key === ',' ? '.' : e.key);
             return;
           }
+          blockTypingKey();
           return;
         }
         if (/^[1-9]$/.test(e.key) && typeof modalNav.onDigit === 'function') {
@@ -5334,6 +5409,7 @@
           return;
         }
         if (e.key === 'Escape') { e.preventDefault(); handleHardwareKey('esc'); return; }
+        blockTypingKey();
         return;
       }
       if (e.key === 'ArrowUp') {
@@ -5372,7 +5448,11 @@
     }, true);
 
     mf.addEventListener('keydown', (e) => {
-      if (modalNav.isOpen) return;
+      if (modalNav.isOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       if (e.key === 'Enter') {
         e.preventDefault();
         evaluateCurrentInput(e.ctrlKey || e.metaKey);
