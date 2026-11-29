@@ -426,7 +426,7 @@
       font-weight: 700;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
@@ -435,10 +435,11 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
-      line-height: 1.18;
     }
 
     #modal-title {
+      height: 14px;
+      line-height: 14px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -448,8 +449,9 @@
       font-size: 0.59rem;
       font-weight: 600;
       color: #7dd3fc;
-      line-height: 1.15;
-      margin-top: 1px;
+      height: 11px;
+      line-height: 11px;
+      margin-top: 2px;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.12s ease;
@@ -464,12 +466,32 @@
       background: transparent;
       color: #94a3b8;
       border: none;
-      font-size: 0.72rem;
       cursor: pointer;
-      font-weight: 700;
       flex-shrink: 0;
-      line-height: 1.18;
-      padding: 0;
+      padding: 0 2px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: #cbd5e1;
+    }
+
+    .modal-close-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 14px;
+    }
+
+    .modal-close-label {
+      font-size: 0.59rem;
+      font-weight: 600;
+      height: 11px;
+      line-height: 11px;
+      margin-top: 2px;
     }
 
     .modal-body {
@@ -1044,7 +1066,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v1.45</span>
+              Scratchpad <span id="app-version" class="version-tag">v1.46</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -1069,7 +1091,15 @@
               <span id="modal-title">Menú</span>
               <span id="modal-help-hint" class="modal-help-hint" aria-hidden="true">Para ayuda, +ctrl</span>
             </div>
-            <button class="modal-close" id="modal-close-btn">esc ✕</button>
+            <button class="modal-close" id="modal-close-btn" type="button" title="Volver / Cerrar (esc)" aria-label="Volver o cerrar (esc)">
+              <span class="modal-close-icon" aria-hidden="true">
+                <svg width="13" height="12" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2.5L2.5 5.5L6 8.5"/>
+                  <path d="M3 5.5h6.5a3.5 3.5 0 1 1 0 7H6"/>
+                </svg>
+              </span>
+              <span class="modal-close-label">esc</span>
+            </button>
           </div>
           <div class="modal-body" id="modal-body"></div>
 
@@ -1572,7 +1602,7 @@
 
   <script>
     // Versión actual de la aplicación (v1.xx para correcciones y mejoras incrementales)
-    const APP_VERSION = 'v1.45';
+    const APP_VERSION = 'v1.46';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -2656,7 +2686,10 @@
       target.click();
     }
 
-    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-close-btn').addEventListener('click', () => {
+      if (modalNav.onBack) modalNav.onBack();
+      else closeModal();
+    });
 
     function renderGridPalette(container, items, cols = modalNav.cols || 4) {
       const grid = document.createElement('div');
