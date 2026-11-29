@@ -1066,7 +1066,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v1.48</span>
+              Scratchpad <span id="app-version" class="version-tag">v1.49</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -1602,7 +1602,7 @@
 
   <script>
     // Versión actual de la aplicación (v1.xx para correcciones y mejoras incrementales)
-    const APP_VERSION = 'v1.48';
+    const APP_VERSION = 'v1.49';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -4568,7 +4568,7 @@
               sib = sib.rightSibling;
               while (sib && sib.type === 'spacing') sib = sib.rightSibling;
               if (sib) {
-                if (sib.type === 'enclose' && Array.isArray(sib.body)) {
+                if ((sib.type === 'box' || sib.type === 'enclose') && Array.isArray(sib.body)) {
                   return focusIntegralBranch(model, sib.body, 'end');
                 }
                 const sibPhs = collectSubtreePlaceholders([sib]);
@@ -4594,7 +4594,7 @@
           }
           // Al retroceder con Shift+Tab / ctrl+Tab desde una píldora tras '=' (ej. Define f(x)=\boxed{...}),
           // volver directamente dentro de los paréntesis de la variable f(...)
-          if (parent.type === 'enclose' && branchName === 'body') {
+          if ((parent.type === 'box' || parent.type === 'enclose') && branchName === 'body') {
             let sib = parent.leftSibling;
             while (sib && sib.type === 'spacing') sib = sib.leftSibling;
             if (sib && sib.value === '=') {
@@ -4611,11 +4611,22 @@
         }
       }
 
-      // Nivel raíz (model.root): buscar siguiente/anterior placeholder o conservar el cursor dentro de la entrada
+      // Nivel raíz (model.root): buscar siguiente/anterior placeholder o entrar a píldora \boxed{...} adyacente
       const rootPh = findAdjacentPlaceholder(model, model.root?.body, forward);
       if (rootPh) {
         setModelCursor(model, model.offsetOf(rootPh));
         return true;
+      }
+      if (forward) {
+        let sib = curAtom.rightSibling;
+        while (sib && sib.type === 'spacing') sib = sib.rightSibling;
+        if (sib && sib.value === '=') {
+          sib = sib.rightSibling;
+          while (sib && sib.type === 'spacing') sib = sib.rightSibling;
+        }
+        if (sib && (sib.type === 'box' || sib.type === 'enclose') && Array.isArray(sib.body)) {
+          return focusIntegralBranch(model, sib.body, 'end');
+        }
       }
       if (forward && curOffset < model.lastOffset) {
         setModelCursor(model, model.lastOffset);
