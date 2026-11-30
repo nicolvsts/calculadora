@@ -55,8 +55,11 @@
     body,
     button,
     .hw-btn,
-    .tp-btn,
-    .tp-center,
+    .tp-dir,
+    .tp-center-btn,
+    .tp-outer-icon,
+    .menu-row,
+    .palette-cell,
     #history,
     .lcd-entry-bar,
     math-field {
@@ -1066,7 +1069,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v1.49</span>
+              Scratchpad <span id="app-version" class="version-tag">v1.50</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -1602,7 +1605,7 @@
 
   <script>
     // Versión actual de la aplicación (v1.xx para correcciones y mejoras incrementales)
-    const APP_VERSION = 'v1.49';
+    const APP_VERSION = 'v1.50';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -5234,8 +5237,8 @@
       }
     }
 
-    // Evitar que al pulsar cualquier botón físico en pantalla táctil o ratón se pierda el foco del <math-field>
-    document.querySelectorAll('.hw-btn, .tp-btn, .tp-center').forEach((el) => {
+    // Evitar que al pulsar cualquier botón físico o del touchpad en móvil o PC se pierda el foco del <math-field>
+    document.querySelectorAll('.hw-btn, .tp-dir, .tp-center-btn, .tp-outer-icon').forEach((el) => {
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
       });
