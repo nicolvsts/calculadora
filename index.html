@@ -1266,7 +1266,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v2.7</span>
+              Scratchpad <span id="app-version" class="version-tag">v2.8</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -1801,7 +1801,7 @@
 
   <script>
     // Versión actual de la aplicación (v2.xx para mejoras incrementales)
-    const APP_VERSION = 'v2.7';
+    const APP_VERSION = 'v2.8';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -1942,7 +1942,39 @@
     let suppressCaretAutoScrollUntil = 0;
 
     function getEntryScrollEl() {
-      return mf?.shadowRoot?.querySelector('.ML__content') || null;
+      const scrollEl = mf?.shadowRoot?.querySelector('.ML__content') || null;
+      if (scrollEl && !scrollEl.__tiHighlightScrollPatched) {
+        patchEntryHighlightScroll(scrollEl);
+      }
+      return scrollEl;
+    }
+
+    function patchEntryHighlightScroll(scrollEl) {
+      if (!scrollEl || scrollEl.__tiHighlightScrollPatched) return;
+      scrollEl.__tiHighlightScrollPatched = true;
+      // MathLive 0.101.2 compensa scrollLeft pero omite scrollTop al posicionar
+      // .ML__selection y .ML__contains-highlight dentro de .ML__content.
+      const origInsertBefore = scrollEl.insertBefore.bind(scrollEl);
+      scrollEl.insertBefore = function (node, refNode) {
+        if (
+          node &&
+          node.nodeType === 1 &&
+          node.classList &&
+          (node.classList.contains('ML__selection') ||
+            node.classList.contains('ML__contains-highlight')) &&
+          !node.dataset.tiScrollTopFixed
+        ) {
+          const st = scrollEl.scrollTop;
+          if (st !== 0) {
+            const rawTop = parseFloat(node.style.top);
+            if (Number.isFinite(rawTop)) {
+              node.style.top = `${rawTop + st}px`;
+              node.dataset.tiScrollTopFixed = '1';
+            }
+          }
+        }
+        return origInsertBefore(node, refNode);
+      };
     }
 
     function updateEntryPillGeometry() {
@@ -2050,7 +2082,67 @@
       } catch (_) {}
     }
 
+    let mathFontsPreloadStarted = false;
+    let fontRefreshScheduled = false;
+
+    function refreshEntryHighlightAfterFontLoad() {
+      if (!mf || !mf.shadowRoot) return;
+      if (!mf.shadowRoot.querySelector('.ML__selection, .ML__contains-highlight')) return;
+      if (fontRefreshScheduled) return;
+      fontRefreshScheduled = true;
+      const run = () => {
+        fontRefreshScheduled = false;
+        if (!mf || !mf.shadowRoot) return;
+        if (!mf.shadowRoot.querySelector('.ML__selection, .ML__contains-highlight')) return;
+        try {
+          const sel = mf.selection;
+          if (sel && Array.isArray(sel.ranges)) {
+            mf.selection = {
+              ranges: sel.ranges.map((r) => [r[0], r[1]]),
+              direction: sel.direction
+            };
+          }
+        } catch (_) {}
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(run);
+      } else {
+        setTimeout(run, 0);
+      }
+    }
+
+    function preloadMathFontsAndSyncHighlights() {
+      if (mathFontsPreloadStarted || !document.fonts) return;
+      mathFontsPreloadStarted = true;
+
+      // Red de seguridad: si cualquier fuente matemática termina de cargar tras insertar una plantilla,
+      // recalcular la posición de .ML__selection y .ML__contains-highlight.
+      if (typeof document.fonts.addEventListener === 'function') {
+        document.fonts.addEventListener('loadingdone', (evt) => {
+          const faces = evt?.fontfaces;
+          if (!faces || faces.some((f) => /KaTeX_/i.test(f.family))) {
+            refreshEntryHighlightAfterFontLoad();
+          }
+        });
+      }
+
+      // Precarga en segundo plano de las fuentes KaTeX críticas que MathLive omite cuando --ML__static-fonts está activo
+      if (typeof document.fonts.load === 'function') {
+        const criticalFonts = [
+          '400 1em KaTeX_Size1',
+          '400 1em KaTeX_Size2',
+          '400 1em KaTeX_Size3',
+          '400 1em KaTeX_Size4',
+          'italic 400 1em KaTeX_Math',
+          '400 1em KaTeX_AMS'
+        ];
+        Promise.allSettled(criticalFonts.map((spec) => document.fonts.load(spec)))
+          .then(() => refreshEntryHighlightAfterFontLoad());
+      }
+    }
+
     function initMathfield() {
+      preloadMathFontsAndSyncHighlights();
       if (!window.MathfieldElement) return;
       if (!window.__mlCdnFallback) {
         window.MathfieldElement.fontsDirectory = './vendor/fonts';
@@ -2210,8 +2302,12 @@
     if (window.customElements && window.customElements.whenDefined) {
       window.customElements.whenDefined('math-field').then(initMathfield);
     }
-    window.addEventListener('DOMContentLoaded', initMathfield);
+    window.addEventListener('DOMContentLoaded', () => {
+      preloadMathFontsAndSyncHighlights();
+      initMathfield();
+    });
     mf.addEventListener('mount', initMathfield);
+    preloadMathFontsAndSyncHighlights();
 
     // Al tocar cualquier parte de la barra de escritura en móvil o PC, seleccionarla de inmediato
     // + desplazamiento horizontal manual con rueda del ratón (solo sobre #entry-bar) y con el dedo en táctil
