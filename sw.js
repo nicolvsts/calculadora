@@ -1,5 +1,5 @@
 // sw.js — Service Worker para ejecución 100% Offline de Scratchpad (PWA)
-const CACHE_NAME = 'own-calc-cas-v1.50';
+const CACHE_NAME = 'own-calc-cas-v2.7';
 
 // Archivos ligeros del shell principal (se cachean al instante en install)
 const APP_SHELL_ASSETS = [
@@ -7,7 +7,7 @@ const APP_SHELL_ASSETS = [
   './index.html',
   './manifest.json',
   './icon.svg',
-  './cas.worker.js?v=v1.50'
+  './cas.worker.js?v=v2.7'
 ];
 
 // Motor simbólico Wasm, librerías 2D y tipografías locales (se pre-cachean sin bloquear la activación)
@@ -18,6 +18,8 @@ const HEAVY_AND_VENDOR_ASSETS = [
   './vendor/katex.min.js',
   './vendor/mathlive-static.css',
   './vendor/mathlive.min.js',
+  './vendor/fonts/InterVariable.woff2',
+  './vendor/fonts/InterVariable-Italic.woff2',
   './vendor/fonts/KaTeX_AMS-Regular.woff2',
   './vendor/fonts/KaTeX_Caligraphic-Bold.woff2',
   './vendor/fonts/KaTeX_Caligraphic-Regular.woff2',

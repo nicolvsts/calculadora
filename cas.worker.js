@@ -3,11 +3,12 @@
 
 let caseval = null;
 let isReady = false;
+let wasmAborted = false;
 let lastAns = '0';
 let lastAnsLatex = '0';
 let currentAngleMode = 'RAD';
 const userVariables = new Map();
-const WORKER_VERSION = 'v1.50';
+const WORKER_VERSION = 'v2.7';
 
 self.postMessage({
   type: 'WORKER_INIT',
@@ -26,6 +27,10 @@ self.Module = {
   },
   printErr: (text) => {
     console.warn('[Giac stderr]:', text);
+  },
+  onAbort: (what) => {
+    wasmAborted = true;
+    console.warn('[Giac WASM abort]:', what);
   },
   onRuntimeInitialized: () => {
     try {
@@ -368,8 +373,11 @@ function latexToGiac(rawLatex) {
   // Integrales con límites apilados (\overset / \underset) -> \int_{a}^{b}
   s = normalizeStackedIntegrals(s);
 
-  // Normalizar \boxed{\mathrm{d}...} a \mathrm{d}\boxed{...} para el parser de integrales
-  s = s.replace(/\\boxed\s*\{\s*(?:\\mathrm\{\s*d\s*\}|\\differentialD)\s*/g, '\\mathrm{d}\\boxed{');
+  // Normalizar \boxed{\mathrm{d}...} a \mathrm{d}\boxed{...} y preservar \mathrm{d} como \differentialD antes de desenvolver \mathrm
+  s = s
+    .replace(/\\boxed\s*\{\s*(?:\\mathrm\{\s*d\s*\}|\\differentialD)\s*/g, '\\differentialD\\boxed{')
+    .replace(/\\mathrm\{\s*d\s*\}(?=[a-zA-Z])/g, '\\differentialD ')
+    .replace(/\\mathrm\{\s*d\s*\}/g, '\\differentialD');
 
   // Limpiar comandos de estilo de MathLive (\mathrm, \text, \operatorname, \left, \right, \, \: \; \!)
   const unwrapCommands = ['\\mathrm', '\\text', '\\operatorname', '\\mathbf', '\\mathit'];
@@ -401,8 +409,20 @@ function latexToGiac(rawLatex) {
     return `([${rows.join(', ')}])`;
   };
   s = s.replace(/\\begin\{(?:b|p|v|B|V)?matrix\}([\s\S]*?)\\end\{(?:b|p|v|B|V)?matrix\}/g, convertMatrixBody);
+  // Sistemas de ecuaciones con llave alta izquierda: \begin{cases} eq1 \\ eq2 \\ ... \end{cases}
+  s = s.replace(/\\begin\{(?:d|r)?cases\*?\}([\s\S]*?)\\end\{(?:d|r)?cases\*?\}/g, (_, body) => {
+    const eqs = body
+      .split(/\\\\/)
+      .map((r) => r.trim())
+      .filter(Boolean)
+      .map((rowStr) => {
+        const mainPart = rowStr.split('&')[0].trim();
+        return latexToGiac(mainPart);
+      });
+    return `[${eqs.join(', ')}]`;
+  });
   s = s.replace(
-    /(?:\\left\s*(?:\\?[\[(|]))?\s*\\begin\{array\}(?:\{[^}]*\})?([\s\S]*?)\\end\{array\}\s*(?:\\right\s*(?:\\?[\])|.]))?/g,
+    /(?:\\left\s*(?:\\?[\[(|{]))?\s*\\begin\{array\}(?:\{[^}]*\})?([\s\S]*?)\\end\{array\}\s*(?:\\right\s*(?:\\?[\])|}.]))?/g,
     convertMatrixBody
   );
 
@@ -465,12 +485,68 @@ function latexToGiac(rawLatex) {
     .replace(/\\!/g, '')
     .replace(/\\ /g, ' ');
 
+  // Normalizar derivadas con prima serializadas por MathLive (y^{\prime}, y^{\doubleprime}, y^{\prime\prime\prime}, y^\prime, ′, ″, ‴, ⁗)
+  const primeTokenMap = {
+    '\\quadprime': "''''",
+    '\\tripleprime': "'''",
+    '\\doubleprime': "''",
+    '\\prime': "'",
+    '\u2057': "''''",
+    '\u2034': "'''",
+    '\u2033': "''",
+    '\u2032': "'",
+    "'": "'"
+  };
+  const decodePrimeSeq = (seq) =>
+    seq
+      .replace(/\\(?:quad|triple|double)?prime\b|[\u2057\u2034\u2033\u2032']/g, (tok) => primeTokenMap[tok] || "'")
+      .replace(/\s+/g, '');
+  s = s
+    .replace(
+      /\^\s*\{((?:\s*(?:\\(?:quad|triple|double)?prime\b|[\u2057\u2034\u2033\u2032']))+)\s*\}/g,
+      (_, inner) => decodePrimeSeq(inner)
+    )
+    .replace(/\^\s*(\\(?:quad|triple|double)?prime\b|[\u2057\u2034\u2033\u2032])/g, (_, tok) => decodePrimeSeq(tok))
+    .replace(/\\(?:quad|triple|double)?prime\b|[\u2057\u2034\u2033\u2032]/g, (tok) => primeTokenMap[tok] || "'");
+
+  // Comprobar si un token inmediatamente precedido por '_' o '^' pertenece a los límites de \int/\sum/\prod/\log
+  const isOperatorLimitPrefix = (fullStr, offset) => {
+    let j = offset - 1;
+    while (j >= 0 && /\s/.test(fullStr[j])) j--;
+    if (j < 0 || (fullStr[j] !== '^' && fullStr[j] !== '_')) return false;
+    j--;
+    for (let pass = 0; pass < 2; pass++) {
+      while (j >= 0 && /\s/.test(fullStr[j])) j--;
+      if (j < 0) return false;
+      const tail = fullStr.slice(0, j + 1);
+      if (/\\(?:int|sum|prod|log)$/.test(tail)) return true;
+      if (fullStr[j] === '}') {
+        let depth = 1;
+        j--;
+        while (j >= 0 && depth > 0) {
+          if (fullStr[j] === '}') depth++;
+          else if (fullStr[j] === '{') depth--;
+          j--;
+        }
+      } else {
+        const mTok = tail.match(/(?:\\[a-zA-Z]+|[^\s_^\\{}])$/);
+        if (!mTok) return false;
+        j -= mTok[0].length;
+      }
+      while (j >= 0 && /\s/.test(fullStr[j])) j--;
+      if (j < 0 || (fullStr[j] !== '^' && fullStr[j] !== '_')) return false;
+      j--;
+    }
+    return false;
+  };
+
   // Multiplicación implícita antes de funciones matemáticas, operadores 2D y constantes (ej. x\sin(x) -> x*\sin(x), 2\pi -> 2*\pi, x\sum_{i=1} -> x*\sum_{i=1})
-  // Se ignora si el prefijo es un comando TeX (como \int, \sum, \lim). Se usa (?![a-zA-Z]) en vez de \b porque '_' es \w en regex (\log_, \sum_, \int_).
+  // Se ignora si el prefijo es un comando TeX (como \int, \sum, \lim) o un límite sin llaves de \int/\sum/\prod/\log (ej. \int_0^1\ln(x)).
   const fnTokenList = 'sin|cos|tan|csc|sec|cot|arcsin|arccos|arctan|asin|acos|atan|sinh|cosh|tanh|ln|log|exp|sqrt|sum|prod|lim|int|pi|exponentialE|imaginaryI';
-  const implicitFnRegex = new RegExp('(\\\\?[a-zA-Z0-9_]+|\\))\\s*(\\\\(' + fnTokenList + ')(?![a-zA-Z]))', 'g');
-  s = s.replace(implicitFnRegex, (match, prefix, fnCmd) => {
+  const implicitFnRegex = new RegExp('(\\\\?[a-zA-Z0-9_]+(?:\'+)?|\\))\\s*(\\\\(' + fnTokenList + ')(?![a-zA-Z]))', 'g');
+  s = s.replace(implicitFnRegex, (match, prefix, fnCmd, _fnName, offset, fullStr) => {
     if (prefix.startsWith('\\')) return match;
+    if (isOperatorLimitPrefix(fullStr, offset)) return match;
     return prefix + '*' + fnCmd;
   });
 
@@ -480,7 +556,10 @@ function latexToGiac(rawLatex) {
     '(\\\\(?:(?:' + VALUE_TEX_CMD + '))(?![a-zA-Z]))\\s*(?=\\\\(?:' + VALUE_TEX_CMD + '|sin|cos|tan|csc|sec|cot|sinh|cosh|tanh|arcsin|arccos|arctan|asin|acos|atan|ln|log|exp|sqrt|sum|prod|lim|int|frac)(?![a-zA-Z]))',
     'g'
   );
-  s = s.replace(earlyAdjValueTexRe, '$1*');
+  s = s.replace(earlyAdjValueTexRe, (match, texVal, offset, fullStr) => {
+    if (isOperatorLimitPrefix(fullStr, offset)) return match;
+    return `${texVal}*`;
+  });
 
   // Potencias sobre funciones trigonométricas/hiperbólicas/ln: \sin^{2}(x) -> (\sin(x))^{2} (excepto ^{-1} inversas)
   {
@@ -554,6 +633,59 @@ function latexToGiac(rawLatex) {
     s = s.slice(0, idx) + `log(${argStr}, ${baseStr})` + s.slice(cur);
   }
 
+  // Extractor de cuerpo para \sum, \prod y \lim: respeta términos con exponente tras (...) (ej. (1+3/x)^x) y delimitadores de nivel 0 (',', ']', ')')
+  const extractOperatorBody = (str, startIdx) => {
+    const cur = skipSpaces(str, startIdx);
+    if (cur >= str.length) return { body: '', endIdx: cur };
+    if (str[cur] === '(' || str[cur] === '{') {
+      const closeCh = str[cur] === '(' ? ')' : '}';
+      const grp = extractBalanced(str, cur, str[cur], closeCh);
+      if (grp) {
+        const after = skipSpaces(str, grp.endIdx);
+        const restAfter = str.slice(after);
+        const continuesTerm =
+          after < str.length &&
+          !/^(?:[,\]\);=<>|]|@@SUCHTHAT@@|[+\-]|\\(?:neq|leq?|geq?|to|rightarrow)\b)/.test(restAfter);
+        if (!continuesTerm) {
+          return { body: grp.content, endIdx: grp.endIdx };
+        }
+      }
+    }
+    let i = cur;
+    let parenDepth = 0;
+    let bracketDepth = 0;
+    let braceDepth = 0;
+    while (i < str.length) {
+      if (str[i] === '\\') {
+        if (parenDepth === 0 && bracketDepth === 0 && braceDepth === 0) {
+          if (/^\\(?:neq|leq?|geq?|to|rightarrow)\b/.test(str.slice(i))) break;
+        }
+        const mCmd = str.slice(i).match(/^\\(?:[a-zA-Z]+|.)/);
+        i += mCmd ? mCmd[0].length : 1;
+        continue;
+      }
+      const ch = str[i];
+      if (ch === '(') parenDepth++;
+      else if (ch === ')') {
+        if (parenDepth === 0) break;
+        parenDepth--;
+      } else if (ch === '[') bracketDepth++;
+      else if (ch === ']') {
+        if (bracketDepth === 0) break;
+        bracketDepth--;
+      } else if (ch === '{') braceDepth++;
+      else if (ch === '}') {
+        if (braceDepth === 0) break;
+        braceDepth--;
+      } else if (parenDepth === 0 && bracketDepth === 0 && braceDepth === 0) {
+        if (ch === ',' || ch === ';' || ch === '=' || ch === '|' || ch === '<' || ch === '>') break;
+        if (str.startsWith('@@SUCHTHAT@@', i)) break;
+      }
+      i++;
+    }
+    return { body: str.slice(cur, i).trim(), endIdx: i };
+  };
+
   // Sumatoria \sum_{k=a}^{b}(expr) y Productoria \prod_{k=a}^{b}(expr)
   for (const [texCmd, giacFn] of [['\\sum', 'sum'], ['\\prod', 'product']]) {
     while (s.includes(texCmd)) {
@@ -571,18 +703,9 @@ function latexToGiac(rawLatex) {
           if (b) { upPart = b.content; cur = b.endIdx; }
         }
       }
-      cur = skipSpaces(s, cur);
-      let bodyStr = '';
-      if (s[cur] === '(') {
-        const a = extractBalanced(s, cur, '(', ')');
-        if (a) { bodyStr = a.content; cur = a.endIdx; }
-      } else if (s[cur] === '{') {
-        const a = extractBalanced(s, cur, '{', '}');
-        if (a) { bodyStr = a.content; cur = a.endIdx; }
-      } else {
-        bodyStr = s.slice(cur);
-        cur = s.length;
-      }
+      const extracted = extractOperatorBody(s, cur);
+      const bodyStr = extracted.body;
+      cur = extracted.endIdx;
       const eqSplit = lowPart.split('=');
       const rawIndexVar = (eqSplit[0] || 'k').trim();
       let vName;
@@ -610,18 +733,9 @@ function latexToGiac(rawLatex) {
       const b = extractTexArg(s, cur + 1);
       if (b) { subContent = b.content; cur = b.endIdx; }
     }
-    cur = skipSpaces(s, cur);
-    let bodyStr = '';
-    if (s[cur] === '(') {
-      const a = extractBalanced(s, cur, '(', ')');
-      if (a) { bodyStr = a.content; cur = a.endIdx; }
-    } else if (s[cur] === '{') {
-      const a = extractBalanced(s, cur, '{', '}');
-      if (a) { bodyStr = a.content; cur = a.endIdx; }
-    } else {
-      bodyStr = s.slice(cur);
-      cur = s.length;
-    }
+    const extracted = extractOperatorBody(s, cur);
+    const bodyStr = extracted.body;
+    cur = extracted.endIdx;
     const toSplit = subContent.split(/\\to|\\rightarrow|->/);
     const vName = latexToGiac(toSplit[0] || 'x');
     let rawPt = (toSplit[1] || '0').trim();
@@ -642,9 +756,57 @@ function latexToGiac(rawLatex) {
     s = s.slice(0, idx) + limitCall + s.slice(cur);
   }
 
-  // Integrales definidas e indefinidas: soporta recuadros \boxed{...} y diferenciales compuestos d(g(x))
-  while (s.includes('\\int')) {
-    const idx = s.indexOf('\\int');
+  // Localizador de diferencial (\differentialD o 'd' plano) a profundidad 0 para integrales simples y anidadas
+  const findDifferentialInRest = (rest) => {
+    let parenDepth = 0;
+    let bracketDepth = 0;
+    let braceDepth = 0;
+    let fallbackPlainD = null;
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '\\') {
+        if (parenDepth === 0 && bracketDepth === 0 && braceDepth === 0) {
+          const mDiff = rest.slice(i).match(/^\\differentialD\s*/);
+          if (mDiff) return { index: i, length: mDiff[0].length };
+        }
+        const mCmd = rest.slice(i).match(/^\\(?:[a-zA-Z]+|.)/);
+        i += (mCmd ? mCmd[0].length : 1) - 1;
+        continue;
+      }
+      const ch = rest[i];
+      if (ch === '(') parenDepth++;
+      else if (ch === ')') {
+        if (parenDepth === 0) break;
+        parenDepth--;
+      } else if (ch === '[') bracketDepth++;
+      else if (ch === ']') {
+        if (bracketDepth === 0) break;
+        bracketDepth--;
+      } else if (ch === '{') braceDepth++;
+      else if (ch === '}') {
+        if (braceDepth === 0) break;
+        braceDepth--;
+      } else if (parenDepth === 0 && bracketDepth === 0 && braceDepth === 0) {
+        if (ch === ',' || ch === ';' || ch === '=' || ch === '|' || rest.startsWith('@@SUCHTHAT@@', i)) break;
+        if (ch === 'd' && fallbackPlainD === null && (i === 0 || !/[a-zA-Z0-9_\\]/.test(rest[i - 1]))) {
+          const after = rest.slice(i + 1);
+          const mPlain = after.match(
+            /^(?:(\s*)(?:\(|\\boxed|\\[a-zA-Z]+)|(\s+)(?=[a-zA-Z_])|(?=[a-zA-Z](?![a-zA-Z0-9_(])))/
+          );
+          if (mPlain) {
+            const wsLen = (mPlain[1] || mPlain[2] || '').length;
+            fallbackPlainD = { index: i, length: 1 + wsLen };
+          }
+        }
+      }
+    }
+    return fallbackPlainD;
+  };
+
+  // Integrales definidas e indefinidas (procesadas de adentro hacia afuera para soportar integrales dobles/triples)
+  let intSearchFrom = s.length;
+  while (intSearchFrom >= 0) {
+    const idx = s.lastIndexOf('\\int', intSearchFrom);
+    if (idx === -1) break;
     let cur = skipSpaces(s, idx + 4);
     let lowStr = null;
     let upStr = null;
@@ -687,7 +849,7 @@ function latexToGiac(rawLatex) {
               afterIdx = parenBlock.endIdx;
             }
           } else {
-            const varMatch = s.slice(vCur).match(/^([a-zA-Z_][a-zA-Z0-9_]*)/);
+            const varMatch = s.slice(vCur).match(/^(\\[a-zA-Z]+|[a-zA-Z_][a-zA-Z0-9_]*)/);
             if (varMatch) {
               diffRaw = varMatch[1];
               afterIdx = vCur + varMatch[1].length;
@@ -699,10 +861,10 @@ function latexToGiac(rawLatex) {
 
     if (afterIdx === -1) {
       const rest = s.slice(cur);
-      const dMatch = rest.match(/(?:\\differentialD|\bd)\s*/);
+      const dMatch = findDifferentialInRest(rest);
       if (dMatch) {
         const dStartInRest = dMatch.index;
-        const afterDPos = cur + dStartInRest + dMatch[0].length;
+        const afterDPos = cur + dStartInRest + dMatch.length;
         if (s.startsWith('\\boxed', afterDPos)) {
           const diffBoxBlock = extractTexArg(s, afterDPos + 6);
           if (diffBoxBlock) {
@@ -718,7 +880,7 @@ function latexToGiac(rawLatex) {
             afterIdx = parenBlock.endIdx;
           }
         } else {
-          const varMatch = s.slice(afterDPos).match(/^([a-zA-Z_][a-zA-Z0-9_]*)/);
+          const varMatch = s.slice(afterDPos).match(/^(\\[a-zA-Z]+|[a-zA-Z_][a-zA-Z0-9_]*)/);
           if (varMatch) {
             integrandRaw = rest.slice(0, dStartInRest).replace(/(?:\\cdot|\\times|\*|\s)+$/, '').trim();
             diffRaw = varMatch[1];
@@ -745,8 +907,9 @@ function latexToGiac(rawLatex) {
             : `(integrate((${integrand}) * diff(${diffExpr}, ${varName}), ${varName}))`;
       }
       s = s.slice(0, idx) + giacInt + s.slice(afterIdx);
+      intSearchFrom = idx - 1;
     } else {
-      break;
+      intSearchFrom = idx - 1;
     }
   }
 
@@ -883,7 +1046,7 @@ function latexToGiac(rawLatex) {
   }
 
   // Multiplicación implícita antes y entre constantes/letras griegas (\pi\imaginaryI, \imaginaryI\pi, \pi\theta, \alpha\beta, 2\theta)
-  const prefixValueTexRe = new RegExp('(\\\\?[a-zA-Z0-9_]+|\\)|\\])\\s*(\\\\(?:(?:' + VALUE_TEX_CMD + '))\\b)', 'g');
+  const prefixValueTexRe = new RegExp('(\\\\?[a-zA-Z0-9_]+(?:\'+)?|\\)|\\])\\s*(\\\\(?:(?:' + VALUE_TEX_CMD + '))\\b)', 'g');
   s = s.replace(prefixValueTexRe, (match, pre, cmd) => (pre.startsWith('\\') ? match : `${pre}*${cmd}`));
   const adjValueTexRe = new RegExp(
     '(\\\\(?:(?:' + VALUE_TEX_CMD + '))\\b)\\s*(?=\\\\(?:' + VALUE_TEX_CMD + '|sin|cos|tan|csc|sec|cot|sinh|cosh|tanh|arcsin|arccos|arctan|ln|log|exp|sqrt)\\b)',
@@ -898,6 +1061,7 @@ function latexToGiac(rawLatex) {
     .replace(/\^\s*\(\s*\\circ\s*\)/g, '°')
     .replace(/\^\s*\\circ\b/g, '°')
     .replace(/\\degree\b/g, '°')
+    .replace(/\\differentialD\b/g, 'd')
     .replace(/\\exponentialE\b/g, 'e')
     .replace(/\\imaginaryI\b/g, 'i')
     .replace(/\\pi\b/g, 'pi')
@@ -923,11 +1087,11 @@ function latexToGiac(rawLatex) {
     .replace(/\\cdot/g, '*')
     .replace(/\\times/g, '*')
     .replace(/\\div/g, '/')
-    .replace(/\\neq/g, '!=')
-    .replace(/\\le(?:q)?\b/g, '<=')
-    .replace(/\\ge(?:q)?\b/g, '>=')
-    .replace(/\\to\b|\\rightarrow\b/g, '->')
-    .replace(/\\triangleq\b|\\coloneqq\b/g, ':=');
+    .replace(/\\neq(?![a-zA-Z])/g, '!=')
+    .replace(/\\le(?:q)?(?![a-zA-Z])/g, '<=')
+    .replace(/\\ge(?:q)?(?![a-zA-Z])/g, '>=')
+    .replace(/\\(?:to|rightarrow)(?![a-zA-Z])/g, '->')
+    .replace(/\\(?:triangleq|coloneqq)(?![a-zA-Z])/g, ':=');
 
   // Multiplicación implícita entre matrices y vectores/escalares:
   // Soporta tanto matrices con paréntesis ([[...]])([[...]]) como con corchetes directos [[...]][[...]]
@@ -948,7 +1112,7 @@ function latexToGiac(rawLatex) {
 
   // Multiplicación implícita separada por espacios entre constantes/variables (ej. 2*pi x -> 2*pi*x, x y -> x*y)
   if (!/^\s*DelVar\b/i.test(s)) {
-    s = s.replace(/([a-zA-Z0-9_]+)[ \t]+(?=([a-zA-Z0-9_]+))/g, (match, leftTok, rightTok) => {
+    s = s.replace(/([a-zA-Z0-9_]+(?:'+)?)[ \t]+(?=([a-zA-Z0-9_]+))/g, (match, leftTok, rightTok) => {
       if (SPACE_MULT_SKIP_LEFT.has(leftTok.toLowerCase())) return match;
       if (SPACE_MULT_SKIP_RIGHT.has(rightTok.toLowerCase())) return match;
       return `${leftTok}*`;
@@ -1552,6 +1716,7 @@ function transpileTISyntax(rawInput) {
   }
 
   let assignedSymbol = null;
+  let assignedRhs = null;
   let isFunctionDef = false;
   const assignMatch = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)(\s*\([^)]*\))?\s*:=\s*(.+)$/);
   if (assignMatch) {
@@ -1561,12 +1726,14 @@ function transpileTISyntax(rawInput) {
       throw new Error('Ans es una variable automática de solo lectura.');
     }
     assignedSymbol = symName + symParams;
+    assignedRhs = assignMatch[3].trim();
     isFunctionDef = Boolean(symParams);
   }
 
   return {
     isDelVar: false,
     assignedSymbol,
+    assignedRhs,
     isFunctionDef,
     tempAssumptions,
     giacExpr: expr
@@ -1750,7 +1917,7 @@ self.onmessage = (event) => {
   if (type === 'EVAL') {
     const assumedVarsToPurge = [];
     try {
-      const { isDelVar, targetVars, assignedSymbol, isFunctionDef, tempAssumptions, giacExpr } = transpileTISyntax(expr);
+      const { isDelVar, targetVars, assignedSymbol, assignedRhs, isFunctionDef, tempAssumptions, giacExpr } = transpileTISyntax(expr);
 
       if (isDelVar) {
         for (const v of targetVars) {
@@ -1820,7 +1987,26 @@ self.onmessage = (event) => {
 
       const SKIP_SIMPLIFY_RE = /^(?:[a-zA-Z_][a-zA-Z0-9_]*\s*:=\s*\(?\s*)?(?:factor|cfactor|ifactor|canonical_form|convert\s*\(\s*taylor|taylor|series|partfrac|propfrac|expand|texpand|tcollect|rref|ref|egvl|egv|\[?\s*eigenvals|simult|solve|csolve|nsolve|zeros|czeros|desolve|select)\s*\(/i;
       const skipSimplify = SKIP_SIMPLIFY_RE.test(giacExpr.trim());
-      let rawGiacOut = caseval(giacExpr).replace(/;$/, '').trim();
+      let rawGiacOut;
+
+      if (forceApprox) {
+        // Evaluar directamente en modo numérico (evalf) sin pasar primero por evaluación exacta ni simplify()
+        // En asignaciones de variable (p := expr), evaluar evalf solo sobre el lado derecho antes de guardar
+        const approxTarget = assignedSymbol && assignedRhs ? assignedRhs : giacExpr;
+        rawGiacOut = caseval(`regroup(evalf(${approxTarget}))`).replace(/;$/, '').trim();
+        if (
+          !wasmAborted &&
+          (!rawGiacOut ||
+            rawGiacOut === 'undef' ||
+            rawGiacOut.startsWith('GIAC_ERROR') ||
+            rawGiacOut.toLowerCase().startsWith('error') ||
+            rawGiacOut.includes('syntax error'))
+        ) {
+          rawGiacOut = caseval(`evalf(${approxTarget})`).replace(/;$/, '').trim();
+        }
+      } else {
+        rawGiacOut = caseval(giacExpr).replace(/;$/, '').trim();
+      }
 
       if (
         !rawGiacOut ||
@@ -1833,18 +2019,7 @@ self.onmessage = (event) => {
       }
 
       const cleanInitialOut = rawGiacOut.replace(/^(?:list|matrix)\[/, '[');
-      if (forceApprox) {
-        const approxStep = caseval(`regroup(evalf(${cleanInitialOut}))`).replace(/;$/, '').trim();
-        if (
-          approxStep &&
-          approxStep !== 'undef' &&
-          !approxStep.startsWith('GIAC_ERROR') &&
-          !approxStep.toLowerCase().startsWith('error') &&
-          !approxStep.includes('syntax error')
-        ) {
-          rawGiacOut = approxStep;
-        }
-      } else if (!skipSimplify) {
+      if (!forceApprox && !skipSimplify) {
         const simplifiedStep = caseval(`simplify(${cleanInitialOut})`).replace(/;$/, '').trim();
         if (
           simplifiedStep &&
@@ -1861,11 +2036,14 @@ self.onmessage = (event) => {
       if (assignedSymbol) {
         caseval(`${assignedSymbol} := (${rawOutput})`);
       }
-      const exactLatex = giacExprToLatex(rawOutput, skipSimplify && !forceApprox);
-      const approxGiacOut = caseval(`regroup(evalf(${rawOutput}))`).replace(/;$/, '').trim();
+      const exactLatex = giacExprToLatex(rawOutput, skipSimplify);
+      const approxGiacOut = forceApprox
+        ? rawOutput
+        : caseval(`regroup(evalf(${rawOutput}))`).replace(/;$/, '').trim();
       const approxRaw = approxGiacOut.replace(/^(?:list|matrix)\[/, '[');
-      const approxLatex =
-        approxRaw && !approxRaw.startsWith('GIAC_ERROR')
+      const approxLatex = forceApprox
+        ? exactLatex
+        : approxRaw && !approxRaw.startsWith('GIAC_ERROR')
           ? giacExprToLatex(approxRaw)
           : exactLatex;
 
@@ -1887,16 +2065,31 @@ self.onmessage = (event) => {
         variables: getVariablesSnapshot()
       });
     } catch (err) {
+      const errText = err && typeof err === 'object' && err.message ? err.message : String(err || '');
+      const isFatalWasm =
+        wasmAborted ||
+        (typeof WebAssembly !== 'undefined' && err instanceof WebAssembly.RuntimeError) ||
+        /abort|stack overflow|out of memory|unreachable|memory access out of bounds/i.test(errText);
+      if (isFatalWasm) {
+        wasmAborted = true;
+      }
       self.postMessage({
         id,
         status: 'ERROR',
+        fatal: isFatalWasm,
         inputExpr: expr,
         inputLatex: inputLatex || expr,
-        error: err.message || 'Error de evaluación simbólica'
+        error: isFatalWasm
+          ? 'Cálculo demasiado complejo para la memoria del motor CAS (reiniciando motor...).'
+          : errText || 'Error de evaluación simbólica'
       });
     } finally {
-      for (const v of assumedVarsToPurge) {
-        caseval(`purge(${v})`);
+      if (!wasmAborted) {
+        for (const v of assumedVarsToPurge) {
+          try {
+            caseval(`purge(${v})`);
+          } catch (_) {}
+        }
       }
     }
   }

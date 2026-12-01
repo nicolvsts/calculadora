@@ -22,7 +22,25 @@
   <script defer src="./vendor/mathlive.min.js" onerror="window.__mlCdnFallback=true;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js';document.head.appendChild(s);"></script>
 
   <style>
+    /* Fuente estilo iOS (Inter local 100% offline como respaldo exacto de SF Pro en Windows/Android) */
+    @font-face {
+      font-family: 'Inter';
+      src: url('./vendor/fonts/InterVariable.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Inter';
+      src: url('./vendor/fonts/InterVariable-Italic.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+
     :root {
+      --ios-ui-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Helvetica Neue', system-ui, sans-serif;
       color-scheme: only light;
       forced-color-adjust: none;
       --chassis-bg: #16181c;
@@ -77,7 +95,6 @@
     .lcd-statusbar,
     .modal-header,
     .help-popover-header,
-    .entry-prompt,
     .approx-chip {
       user-select: none;
       -webkit-user-select: none;
@@ -153,51 +170,56 @@
     }
 
     .lcd-statusbar {
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      color: #f8fafc;
+      background: #f2f2f7;
+      color: #1c1c1e;
       padding: 3px 8px;
       height: 23px;
       min-height: 23px;
       max-height: 23px;
+      font-family: var(--ios-ui-font);
       font-size: 0.7rem;
       font-weight: 600;
+      letter-spacing: -0.012em;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #0284c7;
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.18);
       flex-shrink: 0;
+      -webkit-font-smoothing: antialiased;
     }
 
     .status-left, .status-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .status-pill {
-      padding: 1px 5px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(118, 118, 128, 0.14);
+      color: #1c1c1e;
       cursor: pointer;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
+      font-weight: 600;
     }
 
     .status-pill.mod-active {
       background: var(--key-ctrl);
-      color: #090d14;
-      font-weight: 800;
+      color: #1c1c1e;
+      font-weight: 700;
     }
 
     .status-pill.cas-ready {
-      background: rgba(16, 185, 129, 0.25);
-      color: #6ee7b7;
+      background: rgba(52, 199, 89, 0.18);
+      color: #1d8339;
     }
 
     .version-tag {
-      color: #94a3b8;
+      color: #8e8e93;
       font-size: 0.64rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
+      letter-spacing: 0;
     }
 
     /* Historial REPL dentro del LCD: filas de altura mínima 25% que crecen según el contenido */
@@ -217,7 +239,7 @@
     .history-item {
       flex: 0 0 auto;
       min-height: 25%;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.14);
       padding: 4px 6px;
       display: flex;
       flex-direction: column;
@@ -228,10 +250,10 @@
 
     .history-input.selected-row,
     .history-output.selected-row {
-      background: #dbeafe !important;
-      outline: 1.5px solid #2563eb;
+      background: rgba(0, 122, 255, 0.13) !important;
+      outline: 1.5px solid #007aff;
       outline-offset: -1.5px;
-      border-radius: 4px;
+      border-radius: 8px;
     }
 
     .history-input {
@@ -298,39 +320,31 @@
     }
 
     .approx-chip {
-      background: #e2e8f0;
-      color: #0369a1;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      background: rgba(0, 122, 255, 0.12);
+      color: #007aff;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-family: var(--ios-ui-font);
+      font-size: 0.7rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    /* Línea de Edición 2D MathPrint (<math-field>) */
+    /* Línea de Edición 2D MathPrint (<math-field>) — Píldora adaptable estilo iOS v2.3 */
     .lcd-entry-bar {
       color-scheme: only light;
       forced-color-adjust: none;
-      background: #f1f5f9;
-      border-top: 1.5px solid #94a3b8;
-      padding: 3px 6px;
+      background: #f2f2f7;
+      border-top: 0.5px solid rgba(60, 60, 67, 0.14);
+      padding: 5px 8px;
       display: flex;
       align-items: center;
-      gap: 4px;
       flex-shrink: 0;
       min-width: 0;
       max-width: 100%;
       overflow: hidden;
-      min-height: 44px;
       cursor: text;
-    }
-
-    .entry-prompt {
-      color: #0284c7;
-      font-weight: 800;
-      font-size: 0.85rem;
-      flex-shrink: 0;
     }
 
     math-field#expr-input {
@@ -341,31 +355,34 @@
       overflow: hidden;
       color-scheme: only light;
       forced-color-adjust: none;
-      border: 1px solid #94a3b8;
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 4px;
-      padding: 2px 6px;
+      border: none;
+      background: #dcdde2;
+      color: #000000;
+      border-radius: 18px;
+      padding: 0 13px;
       font-size: 1.02rem;
       min-height: 36px;
+      max-height: 82px;
+      box-sizing: border-box;
       outline: none;
       cursor: text;
       user-select: text !important;
       -webkit-user-select: text !important;
       pointer-events: auto !important;
-      touch-action: pan-x;
-      --caret-color: #0284c7;
-      --selection-background-color: #bae6fd;
-      --selection-color: #0f172a;
-      --placeholder-color: #0284c7;
+      touch-action: pan-x pan-y;
+      transition: border-radius 0.16s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      --caret-color: #1c1c1e;
+      --selection-background-color: rgba(60, 60, 67, 0.2);
+      --selection-color: #000000;
+      --placeholder-color: #636366;
       --placeholder-opacity: 0.85;
-      --contains-highlight-background-color: rgba(2, 132, 199, 0.1);
+      --contains-highlight-background-color: rgba(60, 60, 67, 0.08);
     }
 
     math-field#expr-input:focus-within,
     math-field#expr-input.entry-active {
-      border-color: #0284c7;
-      box-shadow: 0 0 0 1.5px rgba(2, 132, 199, 0.25);
+      background: #dcdde2;
+      box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.16);
     }
 
     math-field#expr-input::part(virtual-keyboard-toggle),
@@ -379,14 +396,16 @@
       bottom: 50px;
       left: 50%;
       transform: translateX(-50%) translateY(10px);
-      background: rgba(15, 23, 42, 0.94);
-      color: #f8fafc;
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      border: 1px solid #38bdf8;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      background: rgba(28, 28, 30, 0.92);
+      color: #ffffff;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-family: var(--ios-ui-font);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.18s ease, transform 0.18s ease;
@@ -399,20 +418,23 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Menús Emergentes / Paletas Oficiales dentro del LCD */
+    /* Menús Emergentes / Paletas Oficiales dentro del LCD — Estilo iOS / iPadOS v2.1 */
     #lcd-modal {
       position: absolute;
-      inset: 22px 5px 5px 5px;
+      inset: 24px 5px 4px 5px;
       color-scheme: only light;
       forced-color-adjust: none;
-      background: rgba(255, 255, 255, 0.98);
-      border: 1.5px solid #0284c7;
-      border-radius: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      background: #f2f2f7;
+      border: 1px solid rgba(60, 60, 67, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.08);
       display: none;
       flex-direction: column;
       z-index: 30;
       overflow: hidden;
+      font-family: var(--ios-ui-font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     #lcd-modal.open {
@@ -420,13 +442,16 @@
     }
 
     .modal-header {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 4px 8px;
-      height: 36px;
+      background: rgba(242, 242, 247, 0.96);
+      color: #000000;
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.16);
+      padding: 4px 10px;
+      height: 38px;
       box-sizing: border-box;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-family: var(--ios-ui-font);
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: -0.014em;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -441,17 +466,20 @@
     }
 
     #modal-title {
-      height: 14px;
-      line-height: 14px;
+      font-family: inherit;
+      font-weight: 500;
+      height: 16px;
+      line-height: 16px;
+      color: #000000;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .modal-help-hint {
-      font-size: 0.59rem;
+      font-size: 0.6rem;
       font-weight: 600;
-      color: #7dd3fc;
+      color: #007aff;
       height: 11px;
       line-height: 11px;
       margin-top: 2px;
@@ -467,30 +495,40 @@
 
     .modal-close {
       background: transparent;
-      color: #94a3b8;
+      color: #8e8e93;
       border: none;
       cursor: pointer;
       flex-shrink: 0;
-      padding: 0 2px;
+      padding: 0 3px;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      font-family: inherit;
     }
 
     .modal-close:hover {
-      color: #cbd5e1;
+      color: #1c1c1e;
+    }
+
+    .modal-close:focus {
+      outline: none;
+    }
+
+    .modal-close:focus-visible {
+      outline: 1.5px solid #007aff;
+      border-radius: 6px;
     }
 
     .modal-close-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 14px;
+      height: 15px;
     }
 
     .modal-close-label {
-      font-size: 0.59rem;
+      font-size: 0.6rem;
       font-weight: 600;
       height: 11px;
       line-height: 11px;
@@ -500,8 +538,8 @@
     .modal-body {
       flex: 1;
       overflow-y: auto;
-      padding: 5px;
-      font-size: 0.78rem;
+      padding: 5px 8px;
+      font-size: 0.84rem;
     }
 
     /* Ventanita Emergente de Ayuda (ctrl + opción final del menú CAS) */
@@ -524,9 +562,9 @@
       width: 92%;
       max-height: 86%;
       background: #e0f2fe;
-      border: 1.5px solid #0284c7;
-      border-radius: 7px;
-      box-shadow: 0 10px 24px rgba(12, 74, 110, 0.28);
+      border: 1px solid rgba(2, 132, 199, 0.45);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(12, 74, 110, 0.26);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -535,11 +573,12 @@
 
     .help-popover-header {
       background: #bae6fd;
-      border-bottom: 1px solid #7dd3fc;
+      border-bottom: 0.5px solid rgba(2, 132, 199, 0.28);
       color: #0c4a6e;
-      padding: 5px 8px;
-      font-size: 0.74rem;
-      font-weight: 800;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.014em;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -550,61 +589,69 @@
     .help-popover-title {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       min-width: 0;
     }
 
+    .help-popover-title .menu-icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+    }
+
     .help-popover-title .menu-cat-icon {
-      color: #0369a1;
+      width: 20px;
+      height: 20px;
     }
 
     .help-popover-close {
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.72);
       color: #0369a1;
-      border: 1px solid #7dd3fc;
-      border-radius: 4px;
-      padding: 1px 6px;
+      border: 0.5px solid rgba(2, 132, 199, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
       font-size: 0.66rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+      font-family: inherit;
     }
 
     .help-popover-close:hover {
-      background: #0284c7;
+      background: #007aff;
       color: #ffffff;
-      border-color: #0284c7;
+      border-color: #007aff;
     }
 
     .help-popover-body {
-      padding: 7px 9px;
+      padding: 8px 10px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.73rem;
-      line-height: 1.35;
+      font-size: 0.75rem;
+      line-height: 1.38;
       color: #0f172a;
     }
 
     .help-popover-desc {
       margin: 0;
-      font-weight: 500;
+      font-weight: 400;
     }
 
     .help-popover-section {
-      background: rgba(255, 255, 255, 0.74);
-      border: 1px solid #bae6fd;
-      border-radius: 5px;
-      padding: 4px 7px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 0.5px solid rgba(2, 132, 199, 0.22);
+      border-radius: 8px;
+      padding: 5px 8px;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
 
     .help-popover-label {
-      font-size: 0.61rem;
-      font-weight: 800;
+      font-size: 0.6rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       color: #0369a1;
@@ -625,89 +672,202 @@
       font-size: 0.72rem;
     }
 
+    /* Control Segmentado estilo iOS (Catálogo / Símbolos) */
+    .ios-segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: rgba(118, 118, 128, 0.14);
+      border-radius: 9px;
+      padding: 2px;
+      margin-bottom: 7px;
+    }
+
+    .ios-seg-btn {
+      background: transparent;
+      color: #3c3c43;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .ios-seg-btn.active {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+    }
+
     .palette-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      gap: 5px;
+      padding: 1px;
     }
 
     .palette-cell {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 5px 3px;
+      background: #ffffff;
+      border: 0.5px solid rgba(60, 60, 67, 0.12);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      padding: 6px 4px;
       text-align: center;
-      font-weight: 600;
-      color: #0f172a;
+      font-weight: 500;
+      color: #1c1c1e;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 36px;
+      min-height: 38px;
     }
 
     .palette-cell:hover,
     .palette-cell.focused-item {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #0369a1;
-      box-shadow: 0 0 0 1.5px #38bdf8;
+      background: #dcdde2;
+      color: #000000;
+      font-weight: 600;
+      text-shadow: 0 0 0.25px currentColor;
+      border-color: rgba(0, 122, 255, 0.55);
+      box-shadow: 0 0 0 1.5px #007aff;
     }
 
     .menu-list {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1.5px;
     }
 
     .menu-row {
-      padding: 4px 7px;
-      border-radius: 4px;
+      padding: 4.5px 11px 4.5px 9px;
+      min-height: 35px;
+      border-radius: 999px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: #0f172a;
-      font-weight: 500;
+      gap: 8px;
+      color: #000000;
+      font-size: 0.84rem;
+      font-weight: 400;
+      letter-spacing: -0.014em;
     }
 
     .menu-row:hover,
     .menu-row.focused-item {
-      background: #0284c7;
-      color: #ffffff;
+      background: #dcdde2;
+      color: #000000;
+      font-weight: 500;
     }
 
     .menu-cat-left {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .menu-icon-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 6.5px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background: linear-gradient(180deg, #98989d 0%, #838388 100%);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25), 0 0.5px 1.5px rgba(0, 0, 0, 0.14);
+    }
+
+    .menu-icon-badge.tone-blue {
+      background: linear-gradient(180deg, #1b8cff 0%, #007aff 100%);
+    }
+
+    .menu-icon-badge.tone-dark {
+      background: linear-gradient(180deg, #2c2c2e 0%, #111113 100%);
     }
 
     .menu-cat-icon {
-      width: 15px;
-      height: 15px;
+      width: 20px;
+      height: 20px;
       flex-shrink: 0;
-      color: #0369a1;
+      color: #ffffff;
+      display: block;
     }
 
-    .menu-row:hover .menu-cat-icon,
-    .menu-row.focused-item .menu-cat-icon {
-      color: #ffffff;
+    .menu-chevron {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+      color: #aeaeb2;
+      display: block;
+    }
+
+    .menu-row:hover .menu-chevron,
+    .menu-row.focused-item .menu-chevron {
+      color: #636366;
     }
 
     .menu-row small {
-      opacity: 0.75;
-      font-family: monospace;
+      color: #6e6e73;
+      font-size: 0.7rem;
+      font-weight: 400;
+      text-align: right;
+      flex-shrink: 0;
     }
 
-    /* Menú Matriz n×m: resaltado más claro para que los valores (n, m) sigan legibles */
+    .ios-del-pill {
+      background: rgba(255, 59, 48, 0.12);
+      color: #ff3b30;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ios-del-pill:hover {
+      background: #ff3b30;
+      color: #ffffff;
+    }
+
+    /* Asistentes iOS (Matriz n×m y Distribuciones) */
+    .matrix-menu .menu-row {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 0.5px solid rgba(60, 60, 67, 0.1);
+      min-height: 32px;
+    }
+
     .matrix-menu .menu-row:hover,
     .matrix-menu .menu-row.focused-item {
-      background: #bae6fd;
-      color: #0f172a;
-      outline: 1.5px solid #0284c7;
+      background: #e5e5ea;
+      color: #000000;
+      outline: 1.5px solid #007aff;
       outline-offset: -1.5px;
+    }
+
+    .matrix-menu .approx-chip {
+      background: rgba(118, 118, 128, 0.14);
+      color: #007aff;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .matrix-menu .approx-chip:hover {
+      background: rgba(0, 122, 255, 0.18);
     }
 
     .matrix-menu .matrix-value {
@@ -716,31 +876,55 @@
 
     .matrix-menu .matrix-confirm-row {
       justify-content: center;
-      background: #f1f5f9;
-      color: #0369a1;
-      font-weight: 800;
-      padding: 7px 10px;
+      background: #007aff;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      padding: 6px 12px;
+      min-height: 31px;
     }
 
     .matrix-menu .matrix-confirm-row:hover,
     .matrix-menu .matrix-confirm-row.focused-item {
-      background: #bae6fd;
-      color: #0c4a6e;
+      background: #0066d6;
+      color: #ffffff;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.32);
+    }
+
+    .matrix-menu .dist-cancel-row {
+      justify-content: center;
+      background: rgba(118, 118, 128, 0.14);
+      color: #1c1c1e;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      padding: 6px 10px;
+      min-height: 31px;
+    }
+
+    .matrix-menu .dist-cancel-row:hover,
+    .matrix-menu .dist-cancel-row.focused-item {
+      background: #dcdde2;
+      color: #000000;
+      outline: 1.5px solid #007aff;
+      outline-offset: -1.5px;
     }
 
     .dist-menu .dist-input-box {
       min-width: 82px;
       max-width: 145px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      border: 1.5px solid #94a3b8;
-      background: #ffffff;
-      color: #0f172a;
-      font-family: 'Cambria Math', 'Consolas', monospace;
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(60, 60, 67, 0.22);
+      background: #f9f9fb;
+      color: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Cambria Math', monospace;
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 600;
       text-align: right;
-      min-height: 22px;
+      min-height: 23px;
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
@@ -749,21 +933,22 @@
     }
 
     .dist-menu .menu-row.focused-item .dist-input-box {
-      border-color: #0284c7;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+      background: #ffffff;
+      border-color: #007aff;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.22);
     }
 
     .dist-menu .dist-input-placeholder {
-      color: #94a3b8;
-      font-weight: 500;
+      color: #8e8e93;
+      font-weight: 400;
       font-size: 0.7rem;
     }
 
     .dist-menu .dist-input-pristine {
-      background: #e0f2fe;
-      color: #0369a1;
-      border-radius: 2px;
-      padding: 0 3px;
+      background: rgba(0, 122, 255, 0.14);
+      color: #007aff;
+      border-radius: 4px;
+      padding: 0 4px;
     }
 
     /* =====================================================
@@ -775,7 +960,9 @@
       display: flex;
       flex-direction: column;
       gap: clamp(3px, 0.55vh, 6px);
-      font-family: 'Segoe UI', 'Frutiger', 'Myriad Pro', 'Trebuchet MS', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--ios-ui-font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .key-slot {
@@ -788,7 +975,9 @@
 
     .sec-label {
       color: var(--label-blue);
-      font-family: inherit;
+      font-family: var(--ios-ui-font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       font-size: clamp(0.58rem, 1.18vh, 0.7rem);
       font-weight: 600;
       line-height: 1;
@@ -843,6 +1032,14 @@
       font-weight: 600;
     }
 
+    /* Fuente de menús LCD (iOS / Inter) para etiquetas secundarias ctrl y exclusivamente la 'x' en ⁿ√x, x², eˣ y 10ˣ */
+    .sec-label .math-var,
+    .math-var.math-var-ios {
+      font-family: var(--ios-ui-font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
     .math-rom {
       font-family: 'KaTeX_Main', 'Cambria Math', 'Times New Roman', Georgia, serif;
       font-style: normal;
@@ -881,7 +1078,7 @@
       background: linear-gradient(180deg, var(--key-num-top) 0%, var(--key-num) 100%);
       color: #ffffff;
       border-top-color: #9ea4ae;
-      font-family: 'Segoe UI', 'Frutiger', 'Helvetica Neue', Arial, sans-serif;
+      font-family: inherit;
       font-size: clamp(1rem, 2.05vh, 1.22rem);
       font-weight: 500;
       height: clamp(27px, 3.65vh, 35px);
@@ -1037,7 +1234,7 @@
 
     .alpha-zone .hw-btn {
       height: clamp(21px, 2.7vh, 26px);
-      font-family: 'Segoe UI', 'Frutiger', 'Helvetica Neue', Arial, sans-serif;
+      font-family: inherit;
       font-size: clamp(0.7rem, 1.32vh, 0.8rem);
       font-weight: 700;
       letter-spacing: 0.02em;
@@ -1069,7 +1266,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v1.50</span>
+              Scratchpad <span id="app-version" class="version-tag">v2.7</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -1123,7 +1320,6 @@
 
         <!-- Línea de Edición Bidimensional Interactiva (<math-field>) -->
         <div class="lcd-entry-bar" id="entry-bar">
-          <span class="entry-prompt">&gt;</span>
           <math-field id="expr-input" class="entry-active" theme="light" virtual-keyboard-policy="manual" contenteditable="true"></math-field>
         </div>
       </div>
@@ -1341,7 +1537,7 @@
                 <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="1,7 3,6.2 5.2,10.5 8.5,1.5 15,1.5"/>
                 </svg>
-                <span class="math-var" style="margin-left:-5.5px;font-size:0.62rem;">x</span>
+                <span class="math-var math-var-ios" style="margin-left:-5.5px;font-size:0.62rem;">x</span>
               </span>
             </span>
             <button class="hw-btn" data-key="power">
@@ -1357,20 +1553,20 @@
               </svg>
             </span>
             <button class="hw-btn" data-key="square">
-              <span><span class="math-var">x</span><sup class="math-sup">2</sup></span>
+              <span><span class="math-var math-var-ios">x</span><sup class="math-sup">2</sup></span>
             </button>
           </div>
 
           <div class="key-slot">
             <span class="sec-label">ln</span>
             <button class="hw-btn" data-key="exp">
-              <span><span class="math-var">e</span><sup class="math-sup math-var">x</sup></span>
+              <span><span class="math-var">e</span><sup class="math-sup math-var math-var-ios">x</sup></span>
             </button>
           </div>
           <div class="key-slot">
             <span class="sec-label">log</span>
             <button class="hw-btn" data-key="tenpow">
-              <span>10<sup class="math-sup math-var">x</sup></span>
+              <span>10<sup class="math-sup math-var math-var-ios">x</sup></span>
             </button>
           </div>
 
@@ -1604,8 +1800,8 @@
   </main>
 
   <script>
-    // Versión actual de la aplicación (v1.xx para correcciones y mejoras incrementales)
-    const APP_VERSION = 'v1.50';
+    // Versión actual de la aplicación (v2.xx para mejoras incrementales)
+    const APP_VERSION = 'v2.7';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -1671,7 +1867,8 @@
       onSwitchTabLeft: null,
       onSwitchTabRight: null,
       onDigit: null,
-      onKeyAction: null
+      onKeyAction: null,
+      preserveComma: false
     };
 
     function getMfLatex() {
@@ -1748,15 +1945,39 @@
       return mf?.shadowRoot?.querySelector('.ML__content') || null;
     }
 
+    function updateEntryPillGeometry() {
+      if (!mf) return;
+      const h = mf.getBoundingClientRect().height;
+      if (!h) return;
+      const minH = 36;
+      const maxH = 82;
+      const t = Math.max(0, Math.min(1, (h - minH) / (maxH - minH)));
+      const radius = 18 - t * 6;
+      mf.style.borderRadius = `${radius.toFixed(1)}px`;
+      const scrollEl = getEntryScrollEl();
+      if (scrollEl) {
+        const needsYScroll = h >= maxH - 2 && scrollEl.scrollHeight > scrollEl.clientHeight + 2;
+        mf.classList.toggle('entry-overflow-y', needsYScroll);
+        if (!needsYScroll && scrollEl.scrollTop !== 0) {
+          scrollEl.scrollTop = 0;
+        }
+      }
+      if (entryBarEl && toastEl) {
+        const barH = Math.round(entryBarEl.getBoundingClientRect().height);
+        toastEl.style.bottom = `${barH + 8}px`;
+      }
+    }
+
     function scrollCaretIntoEntryView(force = false) {
       if (!force && Date.now() < suppressCaretAutoScrollUntil) return;
       const scrollEl = getEntryScrollEl();
       if (!scrollEl) return;
-      const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
-      if (maxScroll <= 1) {
-        if (scrollEl.scrollLeft !== 0) scrollEl.scrollLeft = 0;
-        return;
-      }
+      const allowYScroll = mf.classList.contains('entry-overflow-y');
+      const maxScrollX = scrollEl.scrollWidth - scrollEl.clientWidth;
+      const maxScrollY = allowYScroll ? (scrollEl.scrollHeight - scrollEl.clientHeight) : 0;
+      if (maxScrollX <= 1 && scrollEl.scrollLeft !== 0) scrollEl.scrollLeft = 0;
+      if (maxScrollY <= 1 && scrollEl.scrollTop !== 0) scrollEl.scrollTop = 0;
+      if (maxScrollX <= 1 && maxScrollY <= 1) return;
 
       const caretEl =
         scrollEl.querySelector('.ML__caret, .ML__text-caret, .ML__latex-caret') ||
@@ -1766,13 +1987,25 @@
         const viewRect = scrollEl.getBoundingClientRect();
         const caretRect = caretEl.getBoundingClientRect();
         if (viewRect.width > 0 && (caretRect.width > 0 || caretRect.height > 0 || caretRect.left !== 0)) {
-          const margin = Math.min(28, Math.max(14, Math.floor(viewRect.width * 0.1)));
-          if (caretRect.right > viewRect.right - margin) {
-            const delta = caretRect.right - (viewRect.right - margin);
-            scrollEl.scrollLeft = Math.min(maxScroll, scrollEl.scrollLeft + delta);
-          } else if (caretRect.left < viewRect.left + margin) {
-            const delta = (viewRect.left + margin) - caretRect.left;
-            scrollEl.scrollLeft = Math.max(0, scrollEl.scrollLeft - delta);
+          if (maxScrollX > 1) {
+            const marginX = Math.min(28, Math.max(14, Math.floor(viewRect.width * 0.1)));
+            if (caretRect.right > viewRect.right - marginX) {
+              const delta = caretRect.right - (viewRect.right - marginX);
+              scrollEl.scrollLeft = Math.min(maxScrollX, scrollEl.scrollLeft + delta);
+            } else if (caretRect.left < viewRect.left + marginX) {
+              const delta = (viewRect.left + marginX) - caretRect.left;
+              scrollEl.scrollLeft = Math.max(0, scrollEl.scrollLeft - delta);
+            }
+          }
+          if (maxScrollY > 1) {
+            const marginY = 8;
+            if (caretRect.bottom > viewRect.bottom - marginY) {
+              const delta = caretRect.bottom - (viewRect.bottom - marginY);
+              scrollEl.scrollTop = Math.min(maxScrollY, scrollEl.scrollTop + delta);
+            } else if (caretRect.top < viewRect.top + marginY) {
+              const delta = (viewRect.top + marginY) - caretRect.top;
+              scrollEl.scrollTop = Math.max(0, scrollEl.scrollTop - delta);
+            }
           }
           return;
         }
@@ -1846,8 +2079,13 @@
         mf.addEventListener('input', () => {
           scheduleUpdateActiveIntegralPill();
           scheduleScrollCaretIntoView(true);
+          updateEntryPillGeometry();
         });
         mf.addEventListener('focus', scheduleUpdateActiveIntegralPill);
+        if (!mf.__pillResizeObs && typeof ResizeObserver !== 'undefined') {
+          mf.__pillResizeObs = new ResizeObserver(() => updateEntryPillGeometry());
+          mf.__pillResizeObs.observe(mf);
+        }
       }
 
       if (mf.shadowRoot) {
@@ -1860,6 +2098,7 @@
         if (!mf.__pillObserver && typeof MutationObserver !== 'undefined') {
           mf.__pillObserver = new MutationObserver(() => {
             updateActiveIntegralPill();
+            updateEntryPillGeometry();
           });
           mf.__pillObserver.observe(mf.shadowRoot, { childList: true, subtree: true });
         }
@@ -1880,17 +2119,42 @@
               --neutral-800: #424242;
               --neutral-900: #212121;
             }
+            :host > span {
+              display: flex !important;
+              align-items: center !important;
+              width: 100% !important;
+              min-height: 36px !important;
+              max-height: 82px !important;
+              position: relative !important;
+            }
+            .ML__keyboard-sink {
+              position: absolute !important;
+              top: 0 !important;
+              left: 0 !important;
+              width: 1px !important;
+              height: 1px !important;
+              opacity: 0 !important;
+              overflow: hidden !important;
+              pointer-events: none !important;
+            }
             .ML__container {
               display: flex !important;
+              align-items: center !important;
               width: 100% !important;
               max-width: 100% !important;
               min-width: 0 !important;
+              max-height: 82px !important;
+              padding: 0 !important;
               box-sizing: border-box !important;
             }
             .ML__content {
               flex: 1 1 0 !important;
               min-width: 0 !important;
               max-width: 100% !important;
+              max-height: 82px !important;
+              padding: 7px 3px !important;
+              box-sizing: border-box !important;
+              align-items: safe center !important;
               overflow-x: auto !important;
               overflow-y: hidden !important;
               scrollbar-width: none !important;
@@ -1898,8 +2162,13 @@
               touch-action: pan-x !important;
               scroll-behavior: auto !important;
             }
+            :host(.entry-overflow-y) .ML__content {
+              overflow-y: auto !important;
+              touch-action: pan-x pan-y !important;
+            }
             .ML__content::-webkit-scrollbar {
               display: none !important;
+              width: 0 !important;
               height: 0 !important;
             }
             :host, .ML__mathlive, .ML__content, .ML__keyboard-sink {
@@ -1919,19 +2188,20 @@
             .ML__box {
               border: none !important;
               background-color: transparent !important;
-              border-radius: 5px !important;
+              border-radius: 6px !important;
               transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
               pointer-events: none !important;
             }
             :host(.entry-active) .ML__box.active-integral-pill {
-              background-color: rgba(2, 132, 199, 0.13) !important;
-              box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.13) !important;
+              background-color: rgba(255, 255, 255, 0.78) !important;
+              box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.78), 0 1px 2px rgba(0, 0, 0, 0.08) !important;
             }
           `;
           mf.shadowRoot.appendChild(styleEl);
         }
       }
       updateEntryActiveState();
+      updateEntryPillGeometry();
       try {
         mf.focus({ preventScroll: true });
       } catch (_) {}
@@ -1961,15 +2231,17 @@
       entryBarEl.addEventListener('wheel', (e) => {
         const scrollEl = getEntryScrollEl();
         if (!scrollEl) return;
-        const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
-        if (maxScroll <= 1) return;
+        const maxScrollX = scrollEl.scrollWidth - scrollEl.clientWidth;
+        const maxScrollY = mf.classList.contains('entry-overflow-y') ? (scrollEl.scrollHeight - scrollEl.clientHeight) : 0;
+        if (maxScrollY > 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.shiftKey) return;
+        if (maxScrollX <= 1) return;
         const unit = e.deltaMode === 1 ? 24 : (e.deltaMode === 2 ? scrollEl.clientWidth : 1);
         const rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         if (!rawDelta) return;
         e.preventDefault();
         e.stopPropagation();
         suppressCaretAutoScrollUntil = Date.now() + 180;
-        scrollEl.scrollLeft = Math.max(0, Math.min(maxScroll, scrollEl.scrollLeft + rawDelta * unit));
+        scrollEl.scrollLeft = Math.max(0, Math.min(maxScrollX, scrollEl.scrollLeft + rawDelta * unit));
       }, { passive: false, capture: true });
 
       // Desplazamiento horizontal manual con el dedo (sin romper el toque rápido para posicionar el cursor)
@@ -2088,6 +2360,9 @@
         engineIndicator.textContent = 'CAS ●';
         engineIndicator.classList.add('cas-ready');
         cachedVariables = data.variables || [];
+        if (angleMode !== 'RAD' && casWorker) {
+          casWorker.postMessage({ type: 'SET_ANGLE_MODE', angleMode });
+        }
         return;
       }
       if (data.status === 'RESET_OK') {
@@ -2107,6 +2382,12 @@
         cachedVariables = data.variables;
       }
       renderHistoryItem(data);
+      if (data.status === 'ERROR' && data.fatal) {
+        engineIndicator.textContent = 'CAS ↻';
+        engineIndicator.classList.remove('cas-ready');
+        showToast('Reiniciando motor CAS...');
+        spawnCasWorker(false);
+      }
     }
 
     let toastTimer = null;
@@ -2582,6 +2863,7 @@
       modalNav.onDigit = options.onDigit || null;
       modalNav.onKeyAction = options.onKeyAction || null;
       modalNav.onFocusChange = options.onFocusChange || null;
+      modalNav.preserveComma = Boolean(options.preserveComma);
 
       renderFn(modalBodyEl);
       modalEl.classList.add('open');
@@ -2606,6 +2888,7 @@
       modalNav.onDigit = null;
       modalNav.onKeyAction = null;
       modalNav.onFocusChange = null;
+      modalNav.preserveComma = false;
       modalHelpHintEl.classList.remove('visible');
       focusEntryBar();
     }
@@ -2704,7 +2987,8 @@
       target.click();
     }
 
-    document.getElementById('modal-close-btn').addEventListener('click', () => {
+    document.getElementById('modal-close-btn').addEventListener('click', (e) => {
+      e.currentTarget.blur();
       if (modalNav.onBack) modalNav.onBack();
       else closeModal();
     });
@@ -2764,7 +3048,7 @@
             row.style.padding = '6px 10px';
 
             const lbl = document.createElement('span');
-            lbl.style.fontWeight = '700';
+            lbl.style.fontWeight = '600';
             lbl.textContent = titleText;
 
             const ctrlWrap = document.createElement('div');
@@ -2837,10 +3121,10 @@
           });
 
           const hint = document.createElement('div');
-          hint.style.fontSize = '0.68rem';
-          hint.style.color = '#64748b';
+          hint.style.fontSize = '0.67rem';
+          hint.style.color = '#8e8e93';
           hint.style.textAlign = 'center';
-          hint.style.marginTop = '2px';
+          hint.style.marginTop = '4px';
           hint.textContent = 'Tip: Usa los números (1–9), ◀/▶ o −/+ y pulsa enter';
 
           updateUI = () => {
@@ -2878,16 +3162,274 @@
       );
     }
 
-    function menuIcon(inner, strokeWidth = 1.45) {
-      return `<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+    // Menú asistente de Sistema de Ecuaciones n × n (cantidad de ecuaciones + variables separadas por coma)
+    function openCustomSystemModal(onBackFn = null) {
+      const DEFAULT_VAR_POOL = ['x', 'y', 'z', 'w', 'u', 'v', 't', 's', 'r'];
+      const defaultVarsForN = (n) => DEFAULT_VAR_POOL.slice(0, n).join(',');
+
+      let nEqs = 2;
+      let varsStr = defaultVarsForN(nEqs);
+      let varsPristine = true;
+      let varsUserEdited = false;
+
+      let updateUI = () => {};
+
+      const setNEqs = (nextVal) => {
+        const clamped = Math.max(2, Math.min(9, nextVal));
+        if (clamped !== nEqs) {
+          nEqs = clamped;
+          if (!varsUserEdited || !varsStr) {
+            varsStr = defaultVarsForN(nEqs);
+            varsPristine = true;
+            varsUserEdited = false;
+          }
+          updateUI();
+        }
+      };
+
+      const submitSystem = () => {
+        if (/\s/.test(varsStr)) {
+          modalNav.focusIndex = 1;
+          updateModalFocus();
+          showToast('Separa las variables sólo por una coma, sin espacios');
+          return;
+        }
+        const rawVars = varsStr.split(',');
+        if (rawVars.length === 0 || rawVars.some((v) => !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(v))) {
+          modalNav.focusIndex = 1;
+          updateModalFocus();
+          showToast(`Variables inválidas. Usa coma sin espacios (ej. ${defaultVarsForN(nEqs)})`);
+          return;
+        }
+        if (rawVars.length !== nEqs) {
+          modalNav.focusIndex = 1;
+          updateModalFocus();
+          showToast(`Ingresa ${nEqs} variables separadas por coma (ej. ${defaultVarsForN(nEqs)})`);
+          return;
+        }
+        if (new Set(rawVars).size !== rawVars.length) {
+          modalNav.focusIndex = 1;
+          updateModalFocus();
+          showToast('No repitas variables en el sistema');
+          return;
+        }
+
+        const branches = Array(nEqs).fill('#?').join(' \\\\ ');
+        const varsLatex = rawVars.join(', ');
+        const fullLatex = `\\mathrm{solve}\\left(\\begin{cases}${branches}\\end{cases}, \\left[${varsLatex}\\right]\\right)`;
+        if (toastEl) toastEl.classList.remove('visible');
+        closeModal();
+        insertLatex(fullLatex);
+      };
+
+      openModal(
+        'Sistema de ecuaciones n×n',
+        (body) => {
+          const list = document.createElement('div');
+          list.className = 'menu-list matrix-menu dist-menu';
+          list.style.gap = '6px';
+          list.style.padding = '4px 2px';
+
+          const rowN = document.createElement('div');
+          rowN.className = 'menu-row';
+          rowN.style.padding = '6px 10px';
+
+          const lblN = document.createElement('span');
+          lblN.style.fontWeight = '600';
+          lblN.textContent = 'Ecuaciones (n):';
+
+          const ctrlWrap = document.createElement('div');
+          ctrlWrap.style.display = 'inline-flex';
+          ctrlWrap.style.alignItems = 'center';
+          ctrlWrap.style.gap = '8px';
+
+          const btnMinus = document.createElement('button');
+          btnMinus.type = 'button';
+          btnMinus.className = 'approx-chip';
+          btnMinus.style.padding = '2px 9px';
+          btnMinus.style.fontSize = '0.88rem';
+          btnMinus.textContent = '−';
+          btnMinus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setNEqs(nEqs - 1);
+          });
+
+          const valNSpan = document.createElement('span');
+          valNSpan.className = 'matrix-value';
+          valNSpan.style.minWidth = '24px';
+          valNSpan.style.textAlign = 'center';
+          valNSpan.style.fontWeight = '800';
+          valNSpan.style.fontSize = '0.96rem';
+
+          const btnPlus = document.createElement('button');
+          btnPlus.type = 'button';
+          btnPlus.className = 'approx-chip';
+          btnPlus.style.padding = '2px 9px';
+          btnPlus.style.fontSize = '0.88rem';
+          btnPlus.textContent = '+';
+          btnPlus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setNEqs(nEqs + 1);
+          });
+
+          rowN.onArrowLeft = () => setNEqs(nEqs - 1);
+          rowN.onArrowRight = () => setNEqs(nEqs + 1);
+          rowN.addEventListener('click', () => {
+            modalNav.focusIndex = 0;
+            updateModalFocus();
+          });
+
+          ctrlWrap.appendChild(btnMinus);
+          ctrlWrap.appendChild(valNSpan);
+          ctrlWrap.appendChild(btnPlus);
+          rowN.appendChild(lblN);
+          rowN.appendChild(ctrlWrap);
+
+          const rowVars = document.createElement('div');
+          rowVars.className = 'menu-row';
+          rowVars.style.padding = '6px 10px';
+
+          const lblVars = document.createElement('span');
+          lblVars.style.fontWeight = '600';
+          lblVars.textContent = 'Variables:';
+
+          const varsBox = document.createElement('span');
+          varsBox.className = 'dist-input-box';
+          varsBox.style.minWidth = '112px';
+          varsBox.style.maxWidth = '175px';
+
+          rowVars.onArrowLeft = () => {};
+          rowVars.onArrowRight = () => {};
+          rowVars.addEventListener('click', () => {
+            modalNav.focusIndex = 1;
+            updateModalFocus();
+          });
+
+          rowVars.appendChild(lblVars);
+          rowVars.appendChild(varsBox);
+
+          const confirmRow = document.createElement('div');
+          confirmRow.className = 'menu-row matrix-confirm-row';
+          confirmRow.addEventListener('click', submitSystem);
+
+          const hint = document.createElement('div');
+          hint.style.fontSize = '0.66rem';
+          hint.style.color = '#8e8e93';
+          hint.style.textAlign = 'center';
+          hint.style.marginTop = '4px';
+          hint.style.lineHeight = '1.35';
+          hint.textContent = 'Las variables deben ser separadas sólo por una coma, sin espacios (ej. x,y,z)';
+
+          updateUI = () => {
+            valNSpan.textContent = String(nEqs);
+            confirmRow.textContent = `Insertar Sistema (${nEqs} × ${nEqs}) ↵`;
+            const isVarsFocused = modalNav.focusIndex === 1;
+            varsBox.innerHTML = '';
+            if (!varsStr) {
+              const ph = document.createElement('span');
+              ph.className = 'dist-input-placeholder';
+              ph.textContent = isVarsFocused ? '▏' : defaultVarsForN(nEqs);
+              varsBox.appendChild(ph);
+            } else {
+              const span = document.createElement('span');
+              if (isVarsFocused && varsPristine) {
+                span.className = 'dist-input-pristine';
+                span.textContent = varsStr;
+              } else {
+                span.textContent = isVarsFocused ? `${varsStr}▏` : varsStr;
+              }
+              varsBox.appendChild(span);
+            }
+          };
+          updateUI();
+
+          list.appendChild(rowN);
+          list.appendChild(rowVars);
+          list.appendChild(confirmRow);
+          body.appendChild(list);
+          body.appendChild(hint);
+        },
+        {
+          mode: 'list',
+          initialIndex: 0,
+          onBack: onBackFn,
+          preserveComma: true,
+          onFocusChange: () => updateUI(),
+          onKeyAction: (keyStr) => {
+            const idx = modalNav.focusIndex;
+
+            if (keyStr === 'ENTER') {
+              submitSystem();
+              return;
+            }
+
+            if (idx === 0) {
+              if (keyStr === '+') {
+                setNEqs(nEqs + 1);
+                return;
+              }
+              if (keyStr === '-') {
+                setNEqs(nEqs - 1);
+                return;
+              }
+              if (keyStr === '1') {
+                showToast('Un sistema requiere al menos 2 ecuaciones');
+                return;
+              }
+              if (/^[2-9]$/.test(keyStr)) {
+                setNEqs(Number(keyStr));
+                modalNav.focusIndex = 1;
+                updateModalFocus();
+                return;
+              }
+              return;
+            }
+
+            if (idx === 1) {
+              if (keyStr === 'BACKSPACE') {
+                if (varsPristine) {
+                  varsStr = '';
+                  varsPristine = false;
+                } else {
+                  varsStr = varsStr.slice(0, -1);
+                }
+                varsUserEdited = Boolean(varsStr);
+                updateUI();
+                return;
+              }
+              if (keyStr === ' ') {
+                showToast('Separa las variables sólo por una coma, sin espacios');
+                return;
+              }
+              if (/^[a-zA-Z0-9,_]$/.test(keyStr)) {
+                if (varsPristine) {
+                  varsStr = keyStr === ',' ? '' : keyStr;
+                  varsPristine = false;
+                } else {
+                  varsStr += keyStr;
+                }
+                varsUserEdited = true;
+                updateUI();
+              }
+            }
+          }
+        }
+      );
     }
 
-    // Definición de las 12 distribuciones de probabilidad (estilo asistente TI-Nspire CX CAS)
+    function menuIcon(inner, tone = 'gray', strokeWidth = 1.8) {
+      const toneCls = tone && tone !== 'gray' ? ` tone-${tone}` : '';
+      return `<span class="menu-icon-badge${toneCls}" aria-hidden="true"><svg class="menu-cat-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" aria-hidden="true">${inner}</svg></span>`;
+    }
+
+    const MENU_CHEVRON_SVG = '<svg class="menu-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5"/></svg>';
+
+    // Definición de las 13 distribuciones de probabilidad (estilo asistente TI-Nspire CX CAS)
     const DISTRIBUTION_DEFS = {
       normPdf: {
         shortcut: '1',
         menuLabel: '1: fdP normal...',
-        iconSvg: menuIcon('<line x1="1.6" y1="12.6" x2="14.4" y2="12.6" stroke-width="1.2"/><path d="M1.8 12.6C4.4 12.6 5.6 3.2 8 3.2C10.4 3.2 11.6 12.6 14.2 12.6"/><line x1="10.5" y1="6.5" x2="10.5" y2="12.6" stroke-width="1.25"/><circle cx="10.5" cy="6.5" r="1.45" fill="currentColor" stroke="none"/>'),
+        iconSvg: menuIcon('<rect x="2" y="15" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M2.5 15.5C5.6 15.5 7 4 10 4C13 4 14.4 15.5 17.5 15.5" stroke-width="1.8"/><rect x="12.3" y="8" width="1.6" height="7.5" fill="currentColor" stroke="none"/><circle cx="13.1" cy="8" r="1.9" fill="currentColor" stroke="none"/>', 'gray'),
         help: {
           desc: 'Calcula la densidad de probabilidad (altura de la curva normal) en un valor x dado μ y σ.',
           syntaxLabel: 'Asistente / comando',
@@ -2905,7 +3447,7 @@
       normCdf: {
         shortcut: '2',
         menuLabel: '2: fdA normal...',
-        iconSvg: menuIcon('<path d="M1.8 12.6C4.4 12.6 5.6 3.2 8 3.2C9 3.2 9.7 4.7 10.5 6.5V12.6Z" fill="currentColor" fill-opacity="0.32" stroke="none"/><line x1="1.6" y1="12.6" x2="14.4" y2="12.6" stroke-width="1.2"/><path d="M1.8 12.6C4.4 12.6 5.6 3.2 8 3.2C10.4 3.2 11.6 12.6 14.2 12.6"/><line x1="10.5" y1="6.5" x2="10.5" y2="12.6" stroke-width="1.2"/>'),
+        iconSvg: menuIcon('<path d="M2.5 15.5C5.6 15.5 7 4 10 4C11.2 4 12.1 5.8 13.1 8.1V15.5Z" fill="currentColor" fill-opacity="0.4" stroke="none"/><rect x="2" y="15" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M2.5 15.5C5.6 15.5 7 4 10 4C13 4 14.4 15.5 17.5 15.5" stroke-width="1.8"/><rect x="12.3" y="8" width="1.5" height="7.5" fill="currentColor" stroke="none"/>', 'gray'),
         help: {
           desc: 'Calcula la probabilidad acumulada (área bajo la curva normal) entre un límite inferior y uno superior.',
           syntaxLabel: 'Asistente / comando',
@@ -2924,7 +3466,7 @@
       invNorm: {
         shortcut: '3',
         menuLabel: '3: Normal inversa...',
-        iconSvg: menuIcon('<text x="8" y="12.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.4" font-weight="800" font-style="italic" font-family="Georgia, serif">Z</text>'),
+        iconSvg: menuIcon('<text x="10" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="14.5" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">Z</text>', 'blue'),
         help: {
           desc: 'Devuelve el valor x (o puntaje Z) tal que el área acumulada a su izquierda bajo la normal sea igual al área dada.',
           syntaxLabel: 'Asistente / comando',
@@ -2942,7 +3484,7 @@
       tPdf: {
         shortcut: '4',
         menuLabel: '4: fdP t...',
-        iconSvg: menuIcon('<line x1="1.4" y1="12.4" x2="14.4" y2="12.4" stroke-width="1.2"/><path d="M1.6 12.4C3.8 12.1 5 5.2 7.4 5.2C9.8 5.2 11 12.1 13.4 12.4"/><line x1="9.8" y1="7.5" x2="9.8" y2="12.4" stroke-width="1.25"/><circle cx="9.8" cy="7.5" r="1.4" fill="currentColor" stroke="none"/><text x="13.4" y="6.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">t</text>'),
+        iconSvg: menuIcon('<rect x="2" y="15" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M2.2 15.5C4.8 15.1 6.3 6.5 9.2 6.5C12.1 6.5 13.6 15.1 16.5 15.5" stroke-width="1.8"/><rect x="11.5" y="9.4" width="1.6" height="6.1" fill="currentColor" stroke="none"/><circle cx="12.3" cy="9.4" r="1.8" fill="currentColor" stroke="none"/><text x="16.5" y="7.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">t</text>', 'gray'),
         help: {
           desc: 'Calcula la densidad de probabilidad de la distribución t de Student en x con gl grados de libertad.',
           syntaxLabel: 'Asistente / comando',
@@ -2959,7 +3501,7 @@
       tCdf: {
         shortcut: '5',
         menuLabel: '5: fdA t...',
-        iconSvg: menuIcon('<path d="M1.6 12.4C3.8 12.1 5 5.2 7.4 5.2C8.3 5.2 9.1 6.2 9.8 7.5V12.4Z" fill="currentColor" fill-opacity="0.32" stroke="none"/><line x1="1.4" y1="12.4" x2="14.4" y2="12.4" stroke-width="1.2"/><path d="M1.6 12.4C3.8 12.1 5 5.2 7.4 5.2C9.8 5.2 11 12.1 13.4 12.4"/><line x1="9.8" y1="7.5" x2="9.8" y2="12.4" stroke-width="1.2"/><text x="13.4" y="6.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">t</text>'),
+        iconSvg: menuIcon('<path d="M2.2 15.5C4.8 15.1 6.3 6.5 9.2 6.5C10.3 6.5 11.3 7.8 12.2 9.4V15.5Z" fill="currentColor" fill-opacity="0.4" stroke="none"/><rect x="2" y="15" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M2.2 15.5C4.8 15.1 6.3 6.5 9.2 6.5C12.1 6.5 13.6 15.1 16.5 15.5" stroke-width="1.8"/><rect x="11.5" y="9.4" width="1.5" height="6.1" fill="currentColor" stroke="none"/><text x="16.5" y="7.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">t</text>', 'gray'),
         help: {
           desc: 'Calcula la probabilidad acumulada bajo la curva t de Student entre un límite inferior y uno superior.',
           syntaxLabel: 'Asistente / comando',
@@ -2977,7 +3519,7 @@
       invT: {
         shortcut: '6',
         menuLabel: '6: t inversa...',
-        iconSvg: menuIcon('<text x="8" y="12.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.6" font-weight="800" font-style="italic" font-family="Georgia, serif">t</text>'),
+        iconSvg: menuIcon('<text x="10" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="15" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">t</text>', 'blue'),
         help: {
           desc: 'Devuelve el valor crítico t que deja a su izquierda un área acumulada dada para gl grados de libertad.',
           syntaxLabel: 'Asistente / comando',
@@ -2994,12 +3536,12 @@
       chi2Pdf: {
         shortcut: '7',
         menuLabel: '7: fdP χ²...',
-        iconSvg: menuIcon('<line x1="1.6" y1="12.4" x2="14.4" y2="12.4" stroke-width="1.2"/><path d="M2 12.4C2.8 12.2 3.8 3.6 5.8 3.6C8 3.6 9.6 11.4 14.2 12.2"/><line x1="8.5" y1="6.6" x2="8.5" y2="12.4" stroke-width="1.25"/><circle cx="8.5" cy="6.6" r="1.4" fill="currentColor" stroke="none"/><text x="12.6" y="6.3" text-anchor="middle" fill="currentColor" stroke="none" font-size="5.6" font-weight="800" font-family="Georgia, serif">χ<tspan dy="-1.8" font-size="4.1">2</tspan></text>'),
+        iconSvg: menuIcon('<rect x="2" y="15" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M2.5 15.5C3.5 15.2 4.8 4.6 7.2 4.6C10 4.6 12 14.2 17.6 15.2" stroke-width="1.8"/><rect x="9.9" y="8.4" width="1.6" height="7.1" fill="currentColor" stroke="none"/><circle cx="10.7" cy="8.4" r="1.8" fill="currentColor" stroke="none"/><text x="15.4" y="8" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.4" font-weight="700" font-family="Georgia, Times New Roman, serif">χ<tspan dy="-2.2" font-size="5.4">2</tspan></text>', 'gray'),
         help: {
           desc: 'Calcula la densidad de probabilidad de la distribución chi-cuadrado (χ²) en x ≥ 0 con gl grados de libertad.',
           syntaxLabel: 'Asistente / comando',
           syntaxLatex: '\\mathrm{chi2Pdf}(x,\\ \\text{gl})',
-          exampleLatex: '\\mathrm{chi2Pdf}(4,\\ 5) \\approx 0.15206'
+          exampleLatex: '\\mathrm{chi2Pdf}(4,\\ 5) \\approx 0.143976'
         },
         title: 'fdP χ² (chi2Pdf)',
         fnName: 'chi2Pdf',
@@ -3011,7 +3553,7 @@
       chi2Cdf: {
         shortcut: '8',
         menuLabel: '8: fdA χ²...',
-        iconSvg: menuIcon('<path d="M2 12.4C2.8 12.2 3.8 3.6 5.8 3.6C6.7 3.6 7.5 5 8.5 6.6V12.4Z" fill="currentColor" fill-opacity="0.32" stroke="none"/><line x1="1.6" y1="12.4" x2="14.4" y2="12.4" stroke-width="1.2"/><path d="M2 12.4C2.8 12.2 3.8 3.6 5.8 3.6C8 3.6 9.6 11.4 14.2 12.2"/><line x1="8.5" y1="6.6" x2="8.5" y2="12.4" stroke-width="1.2"/><text x="12.6" y="6.3" text-anchor="middle" fill="currentColor" stroke="none" font-size="5.6" font-weight="800" font-family="Georgia, serif">χ<tspan dy="-1.8" font-size="4.1">2</tspan></text>'),
+        iconSvg: menuIcon('<path d="M2.5 15.5C3.5 15.2 4.8 4.6 7.2 4.6C8.4 4.6 9.4 6.4 10.6 8.4V15.5Z" fill="currentColor" fill-opacity="0.4" stroke="none"/><rect x="2" y="15" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M2.5 15.5C3.5 15.2 4.8 4.6 7.2 4.6C10 4.6 12 14.2 17.6 15.2" stroke-width="1.8"/><rect x="9.9" y="8.4" width="1.5" height="7.1" fill="currentColor" stroke="none"/><text x="15.4" y="8" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.4" font-weight="700" font-family="Georgia, Times New Roman, serif">χ<tspan dy="-2.2" font-size="5.4">2</tspan></text>', 'gray'),
         help: {
           desc: 'Calcula la probabilidad acumulada bajo la curva chi-cuadrado (χ²) entre dos límites con gl grados de libertad.',
           syntaxLabel: 'Asistente / comando',
@@ -3029,7 +3571,7 @@
       invChi2: {
         shortcut: '9',
         menuLabel: '9: χ² inversa...',
-        iconSvg: menuIcon('<text x="6.6" y="11.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.8" font-weight="800" font-style="italic" font-family="Georgia, serif">χ</text><text x="12.2" y="6.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">2</text>'),
+        iconSvg: menuIcon('<text x="8" y="14.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="13.8" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">χ</text><text x="15" y="8.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">2</text>', 'blue'),
         help: {
           desc: 'Devuelve el valor crítico χ² que acumula a su izquierda el área especificada para gl grados de libertad.',
           syntaxLabel: 'Asistente / comando',
@@ -3046,7 +3588,7 @@
       binomPdf: {
         shortcut: 'a',
         menuLabel: 'A: fdP binomial...',
-        iconSvg: menuIcon('<line x1="1.4" y1="13" x2="14.6" y2="13" stroke-width="1.2"/><rect x="1.8" y="9.8" width="1.9" height="3.2" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/><rect x="4.4" y="6.4" width="1.9" height="6.6" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/><rect x="7.05" y="3.2" width="1.9" height="9.8" rx="0.4" fill="currentColor" stroke="none"/><rect x="9.7" y="6.4" width="1.9" height="6.6" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/><rect x="12.3" y="9.8" width="1.9" height="3.2" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/>'),
+        iconSvg: menuIcon('<rect x="2" y="16" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><rect x="2.2" y="11.5" width="2.4" height="4" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/><rect x="5.5" y="7.5" width="2.4" height="8" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/><rect x="8.8" y="3.5" width="2.4" height="12" rx="0.6" fill="currentColor" stroke="none"/><rect x="12.1" y="7.5" width="2.4" height="8" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/><rect x="15.4" y="11.5" width="2.4" height="4" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/>', 'dark'),
         help: {
           desc: 'Calcula la probabilidad exacta de obtener x éxitos en n ensayos independientes con probabilidad de éxito p.',
           syntaxLabel: 'Asistente / comando',
@@ -3064,7 +3606,7 @@
       binomCdf: {
         shortcut: 'b',
         menuLabel: 'B: fdA binomial...',
-        iconSvg: menuIcon('<line x1="1.4" y1="13" x2="14.6" y2="13" stroke-width="1.2"/><rect x="1.8" y="9.8" width="1.9" height="3.2" rx="0.4" fill="currentColor" stroke="none"/><rect x="4.4" y="6.4" width="1.9" height="6.6" rx="0.4" fill="currentColor" stroke="none"/><rect x="7.05" y="3.2" width="1.9" height="9.8" rx="0.4" fill="currentColor" stroke="none"/><rect x="9.7" y="6.4" width="1.9" height="6.6" rx="0.4" fill="currentColor" fill-opacity="0.2" stroke-width="0.9"/><rect x="12.3" y="9.8" width="1.9" height="3.2" rx="0.4" fill="currentColor" fill-opacity="0.2" stroke-width="0.9"/>'),
+        iconSvg: menuIcon('<rect x="2" y="16" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><rect x="2.2" y="11.5" width="2.4" height="4" rx="0.6" fill="currentColor" stroke="none"/><rect x="5.5" y="7.5" width="2.4" height="8" rx="0.6" fill="currentColor" stroke="none"/><rect x="8.8" y="3.5" width="2.4" height="12" rx="0.6" fill="currentColor" stroke="none"/><rect x="12.1" y="7.5" width="2.4" height="8" rx="0.6" fill="currentColor" fill-opacity="0.32" stroke="none"/><rect x="15.4" y="11.5" width="2.4" height="4" rx="0.6" fill="currentColor" fill-opacity="0.32" stroke="none"/>', 'dark'),
         help: {
           desc: 'Calcula la probabilidad acumulada de obtener entre inf y sup éxitos (ambos incluidos) en una distribución binomial.',
           syntaxLabel: 'Asistente / comando',
@@ -3083,7 +3625,7 @@
       poissPdf: {
         shortcut: 'c',
         menuLabel: 'C: fdP de Poisson...',
-        iconSvg: menuIcon('<line x1="1.4" y1="13" x2="14.6" y2="13" stroke-width="1.2"/><rect x="1.8" y="6.6" width="1.9" height="6.4" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/><rect x="4.4" y="3.4" width="1.9" height="9.6" rx="0.4" fill="currentColor" stroke="none"/><rect x="7.05" y="5.8" width="1.9" height="7.2" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/><rect x="9.7" y="8.8" width="1.9" height="4.2" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/><rect x="12.3" y="10.8" width="1.9" height="2.2" rx="0.4" fill="currentColor" fill-opacity="0.22" stroke-width="0.9"/><text x="12.4" y="6.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">λ</text>'),
+        iconSvg: menuIcon('<rect x="2" y="16" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><rect x="2.2" y="8" width="2.4" height="7.5" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/><rect x="5.5" y="4" width="2.4" height="11.5" rx="0.6" fill="currentColor" stroke="none"/><rect x="8.8" y="7" width="2.4" height="8.5" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/><rect x="12.1" y="10.5" width="2.4" height="5" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/><rect x="15.4" y="13" width="2.4" height="2.5" rx="0.6" fill="currentColor" fill-opacity="0.34" stroke="none"/><text x="15.4" y="8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">λ</text>', 'dark'),
         help: {
           desc: 'Calcula la probabilidad exacta de observar x ocurrencias cuando la tasa media de eventos es λ.',
           syntaxLabel: 'Asistente / comando',
@@ -3100,7 +3642,7 @@
       poissCdf: {
         shortcut: 'd',
         menuLabel: 'D: fdA de Poisson...',
-        iconSvg: menuIcon('<line x1="1.4" y1="13" x2="14.6" y2="13" stroke-width="1.2"/><rect x="1.8" y="6.6" width="1.9" height="6.4" rx="0.4" fill="currentColor" stroke="none"/><rect x="4.4" y="3.4" width="1.9" height="9.6" rx="0.4" fill="currentColor" stroke="none"/><rect x="7.05" y="5.8" width="1.9" height="7.2" rx="0.4" fill="currentColor" stroke="none"/><rect x="9.7" y="8.8" width="1.9" height="4.2" rx="0.4" fill="currentColor" fill-opacity="0.2" stroke-width="0.9"/><rect x="12.3" y="10.8" width="1.9" height="2.2" rx="0.4" fill="currentColor" fill-opacity="0.2" stroke-width="0.9"/><text x="12.4" y="6.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">λ</text>'),
+        iconSvg: menuIcon('<rect x="2" y="16" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><rect x="2.2" y="8" width="2.4" height="7.5" rx="0.6" fill="currentColor" stroke="none"/><rect x="5.5" y="4" width="2.4" height="11.5" rx="0.6" fill="currentColor" stroke="none"/><rect x="8.8" y="7" width="2.4" height="8.5" rx="0.6" fill="currentColor" stroke="none"/><rect x="12.1" y="10.5" width="2.4" height="5" rx="0.6" fill="currentColor" fill-opacity="0.32" stroke="none"/><rect x="15.4" y="13" width="2.4" height="2.5" rx="0.6" fill="currentColor" fill-opacity="0.32" stroke="none"/><text x="15.4" y="8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">λ</text>', 'dark'),
         help: {
           desc: 'Calcula la probabilidad acumulada de observar entre inf y sup ocurrencias en una distribución de Poisson de media λ.',
           syntaxLabel: 'Asistente / comando',
@@ -3179,7 +3721,7 @@
             row.style.padding = '4px 8px';
 
             const lbl = document.createElement('span');
-            lbl.style.fontWeight = '700';
+            lbl.style.fontWeight = '600';
             lbl.style.fontSize = '0.75rem';
             lbl.textContent = f.label;
 
@@ -3244,18 +3786,11 @@
 
           const confirmRow = document.createElement('div');
           confirmRow.className = 'menu-row matrix-confirm-row';
-          confirmRow.style.padding = '5px 8px';
           confirmRow.textContent = 'OK ↵';
           confirmRow.addEventListener('click', submitDistribution);
 
           const cancelRow = document.createElement('div');
-          cancelRow.className = 'menu-row';
-          cancelRow.style.justifyContent = 'center';
-          cancelRow.style.background = '#f8fafc';
-          cancelRow.style.border = '1px solid #cbd5e1';
-          cancelRow.style.color = '#475569';
-          cancelRow.style.fontWeight = '600';
-          cancelRow.style.padding = '5px 8px';
+          cancelRow.className = 'menu-row dist-cancel-row';
           cancelRow.textContent = 'Cancelar';
           cancelRow.addEventListener('click', () => {
             if (onBackFn) onBackFn();
@@ -3268,9 +3803,9 @@
 
           const hint = document.createElement('div');
           hint.style.fontSize = '0.65rem';
-          hint.style.color = '#64748b';
+          hint.style.color = '#8e8e93';
           hint.style.textAlign = 'center';
-          hint.style.marginTop = '2px';
+          hint.style.marginTop = '4px';
           hint.textContent = 'Usa teclado/botones (0–9, ., (-), ÷, del), ▼/tab para avanzar y OK ↵';
 
           updateUI = () => {
@@ -3346,11 +3881,13 @@
               return;
             }
 
+            if (keyStr === ' ') return;
+            const normKey = keyStr === ',' ? '.' : keyStr;
             if (fieldPristine[idx]) {
-              fieldValues[idx] = keyStr;
+              fieldValues[idx] = normKey;
               fieldPristine[idx] = false;
             } else {
-              fieldValues[idx] += keyStr;
+              fieldValues[idx] += normKey;
             }
             updateUI();
           }
@@ -3484,7 +4021,7 @@
           { label: '∏ prod', katexPreview: '\\prod_{\\square=\\square}^{\\square}(\\square)', latex: '\\prod_{#?=#?}^{#?}\\left(#?\\right)' },
           { label: 'lim', katexPreview: '\\lim_{\\square\\to\\square}(\\square)', latex: '\\lim_{#?\\to #?}\\left(#?\\right)' },
           { label: 'Matriz n×m', katexPreview: '\\begin{bmatrix}\\square&\\cdots\\\\\\vdots&\\ddots\\end{bmatrix}_{n\\times m}', action: () => openCustomMatrixModal(() => openTemplatesPalette()) },
-          { label: 'Sist 2×2', katexPreview: '\\left\\{\\begin{array}{l}\\square=\\square\\\\\\square=\\square\\end{array}\\right.', latex: '\\mathrm{solve}\\left(\\left[#?=#?, #?=#?\\right], \\left[x, y\\right]\\right)' }
+          { label: 'Sistema n×n', katexPreview: '\\left\\{\\begin{array}{l}\\square\\\\\\vdots\\end{array}\\right._{n\\times n}', action: () => openCustomSystemModal(() => openTemplatesPalette()) }
         ]);
       }, { mode: 'grid', cols: 4 });
     }
@@ -3495,19 +4032,17 @@
         initialTab === 'SYM' ? 'Paleta de Símbolos' : 'Catálogo TI-Nspire CAS',
         (body) => {
           const tabBar = document.createElement('div');
-          tabBar.style.display = 'flex';
-          tabBar.style.gap = '4px';
-          tabBar.style.marginBottom = '6px';
+          tabBar.className = 'ios-segmented';
 
           const btnCat = document.createElement('button');
-          btnCat.className = 'approx-chip';
-          if (initialTab === 'CAT') { btnCat.style.background = '#0284c7'; btnCat.style.color = '#fff'; }
+          btnCat.type = 'button';
+          btnCat.className = 'ios-seg-btn' + (initialTab === 'CAT' ? ' active' : '');
           btnCat.textContent = '1: Comandos A–Z';
           btnCat.onclick = () => openCatalogModal('CAT');
 
           const btnSym = document.createElement('button');
-          btnSym.className = 'approx-chip';
-          if (initialTab === 'SYM') { btnSym.style.background = '#0284c7'; btnSym.style.color = '#fff'; }
+          btnSym.type = 'button';
+          btnSym.className = 'ios-seg-btn' + (initialTab === 'SYM' ? ' active' : '');
           btnSym.textContent = '2: Símbolos ∞β°';
           btnSym.onclick = () => openCatalogModal('SYM');
 
@@ -3607,10 +4142,15 @@
 
           const list = document.createElement('div');
           list.className = 'menu-list';
+          const catFnIcon = menuIcon('<text x="10" y="14.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">fx</text>', 'gray');
+          const cat2dIcon = menuIcon('<text x="10" y="13.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="9.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">2D</text>', 'blue');
           catalogCommands.forEach((item) => {
             const row = document.createElement('div');
             row.className = 'menu-row';
-            row.innerHTML = `<span><strong>${item.name}</strong></span><small>${item.desc}</small>`;
+            const badge = item.distKey && DISTRIBUTION_DEFS[item.distKey]
+              ? DISTRIBUTION_DEFS[item.distKey].iconSvg
+              : (item.name.includes('2D') ? cat2dIcon : catFnIcon);
+            row.innerHTML = `<span class="menu-cat-left">${badge}<span>${item.name}</span></span><small>${item.desc}</small>`;
             row.addEventListener('click', () => {
               if (item.distKey) {
                 openDistributionModal(item.distKey, () => openCatalogModal('CAT'));
@@ -3637,29 +4177,29 @@
       {
         shortcut: '1',
         title: '1: Acciones',
-        iconSvg: '<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.5 1.5L3.5 9h4.2l-1.2 5.5L12.5 7H8.3l1.2-5.5z"/></svg>',
+        iconSvg: menuIcon('<path d="M11.8 2L4.5 11.2h5.2l-1.5 6.8L15.5 8.8h-5.2L11.8 2Z" fill="currentColor" stroke="none"/>', 'gray'),
         items: [
           {
             shortcut: '1', label: '1: Definir',
-            iconSvg: menuIcon('<circle cx="3.8" cy="5.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="3.8" cy="10.5" r="1.25" fill="currentColor" stroke="none"/><line x1="7.5" y1="6" x2="14" y2="6" stroke-width="1.8"/><line x1="7.5" y1="10" x2="14" y2="10" stroke-width="1.8"/>'),
+            iconSvg: menuIcon('<circle cx="4.8" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="4.8" cy="13" r="1.6" fill="currentColor" stroke="none"/><rect x="9" y="6" width="8.5" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="9" y="12" width="8.5" height="2" rx="1" fill="currentColor" stroke="none"/>', 'blue'),
             latex: '\\mathrm{Define}\\ f\\left(#?\\right)=\\boxed{#?}',
             help: { desc: 'Guarda una función o variable personalizada en memoria para reutilizarla en cálculos posteriores.', syntaxLatex: '\\mathrm{Define}\\ f(\\square)=\\square', exampleLatex: '\\mathrm{Define}\\ f(x)=x^2+1 \\;\\Rightarrow\\; f(3)=10' }
           },
           {
             shortcut: '2', label: '2: Borrar variable',
-            iconSvg: menuIcon('<text x="5.2" y="11.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="9.8" font-weight="800" font-style="italic" font-family="Georgia, serif">x</text><path d="M9.8 5.6L13.8 9.6M13.8 5.6L9.8 9.6" stroke-width="1.6"/>'),
+            iconSvg: menuIcon('<path d="M3 8.2C4 7.4 4.8 7.7 5.4 8.8L7.6 13.2C8.2 14.3 9 14.6 10 13.8" stroke-width="1.9"/><path d="M9.7 7.8L3.3 14.2" stroke-width="1.9"/><path d="M12.2 6.8L17.2 11.8M17.2 6.8L12.2 11.8" stroke-width="1.9"/>', 'gray'),
             latex: '\\mathrm{DelVar}\\ #?',
             help: { desc: 'Elimina una o más variables o funciones guardadas para que vuelvan a actuar como símbolos libres.', syntaxLatex: '\\mathrm{DelVar}\\ \\text{variable}', exampleLatex: '\\mathrm{DelVar}\\ a,\\ f' }
           },
           {
             shortcut: '3', label: '3: Borrar a–z',
-            iconSvg: menuIcon('<rect x="1.2" y="3" width="13.6" height="10" rx="2" stroke-width="1.2"/><text x="8" y="10" text-anchor="middle" fill="currentColor" stroke="none" font-size="6" font-weight="800" font-family="Segoe UI, Arial, sans-serif">a-z</text><line x1="2.8" y1="13.8" x2="13.2" y2="2.2" stroke-width="1.45"/>'),
+            iconSvg: menuIcon('<text x="10" y="12.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="9" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">a-z</text><line x1="3.5" y1="16.5" x2="16.5" y2="3.5" stroke-width="1.65" stroke-opacity="0.95"/>', 'gray'),
             action: () => casWorker?.postMessage({ id: ++reqCounter, type: 'EVAL', expr: 'ClearAZ', inputLatex: '\\text{Clear a–z}' }),
             help: { desc: 'Borra de inmediato todas las variables de una sola letra (de la a a la z) guardadas en memoria, conservando el historial.', syntaxLabel: 'Acción directa', syntaxText: 'No inserta plantilla: ejecuta ClearAZ al seleccionarla.' }
           },
           {
             shortcut: '4', label: '4: Limpiar historial y memoria',
-            iconSvg: menuIcon('<path d="M3.2 7.5A4.8 4.8 0 1 1 4.6 11.4"/><polyline points="1.8 5.2 3.1 7.8 5.8 6.8"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<path d="M4 9.5A6 6 0 1 1 5.8 14.3" stroke-width="2"/><polyline points="2.2 6.6 3.9 9.8 7.2 8.6" stroke-width="2"/><circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/>', 'dark'),
             action: () => casWorker?.postMessage({ id: ++reqCounter, type: 'RESET_NAMESPACE' }),
             help: { desc: 'Reinicia por completo la sesión CAS: borra todo el historial en pantalla y todas las variables y funciones almacenadas.', syntaxLabel: 'Acción directa', syntaxText: 'No inserta plantilla: reinicia el motor simbólico al instante.' }
           }
@@ -3668,59 +4208,59 @@
       {
         shortcut: '2',
         title: '2: Número',
-        iconSvg: '<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1.2" y="3" width="13.6" height="10" rx="2"/><text x="8" y="10.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">123</text></svg>',
+        iconSvg: menuIcon('<text x="10" y="13.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="9.6" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">123</text>', 'blue'),
         items: [
           {
             shortcut: '1', label: '1: Convertir a decimal',
-            iconSvg: menuIcon('<path d="M2.5 6.1C4.3 4.3 6.2 4.3 8 6.1S11.7 7.9 13.5 6.1" stroke-width="1.65"/><path d="M2.5 10.3C4.3 8.5 6.2 8.5 8 10.3S11.7 12.1 13.5 10.3" stroke-width="1.65"/>'),
+            iconSvg: menuIcon('<path d="M3.2 7.6C5.4 5.4 7.8 5.4 10 7.6S14.6 9.8 16.8 7.6" stroke-width="2.1"/><path d="M3.2 12.6C5.4 10.4 7.8 10.4 10 12.6S14.6 14.8 16.8 12.6" stroke-width="2.1"/>', 'blue'),
             latex: '\\mathrm{approx}\\left(#?\\right)',
             help: { desc: 'Evalúa una expresión exacta y devuelve su aproximación en formato decimal.', syntaxLatex: '\\mathrm{approx}(\\text{expresión})', exampleLatex: '\\mathrm{approx}\\!\\left(\\frac{\\pi}{4}\\right) \\to 0.785398' }
           },
           {
             shortcut: '2', label: '2: Aproximar a fracción',
-            iconSvg: menuIcon('<rect x="5.5" y="1.8" width="5" height="4.2" rx="1" stroke-width="1.3"/><line x1="3" y1="8" x2="13" y2="8" stroke-width="1.6"/><rect x="5.5" y="10" width="5" height="4.2" rx="1" stroke-width="1.3"/>'),
+            iconSvg: menuIcon('<rect x="6.5" y="2.2" width="7" height="5.2" rx="1.4" stroke-width="1.65"/><rect x="3" y="9" width="14" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="6.5" y="12.6" width="7" height="5.2" rx="1.4" stroke-width="1.65"/>', 'gray'),
             latex: '\\mathrm{exact}\\left(#?\\right)',
             help: { desc: 'Convierte un número decimal o expresión aproximada a su fracción racional exacta.', syntaxLatex: '\\mathrm{exact}(\\text{número})', exampleLatex: '\\mathrm{exact}(0.375) \\to \\frac{3}{8}' }
           },
           {
             shortcut: '3', label: '3: Factorizar entero',
-            iconSvg: menuIcon('<circle cx="8" cy="3.4" r="1.6" fill="currentColor" stroke="none"/><line x1="7" y1="4.8" x2="4.2" y2="11"/><line x1="9" y1="4.8" x2="11.8" y2="11"/><circle cx="3.8" cy="12.4" r="1.6" fill="currentColor" stroke="none"/><circle cx="12.2" cy="12.4" r="1.6" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<circle cx="10" cy="4.2" r="2.2" fill="currentColor" stroke="none"/><line x1="8.8" y1="6" x2="5.2" y2="14" stroke-width="1.9"/><line x1="11.2" y1="6" x2="14.8" y2="14" stroke-width="1.9"/><circle cx="4.8" cy="15.5" r="2.2" fill="currentColor" stroke="none"/><circle cx="15.2" cy="15.5" r="2.2" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{ifactor}\\left(#?\\right)',
             help: { desc: 'Descompone un número entero en su producto de factores primos.', syntaxLatex: '\\mathrm{ifactor}(\\text{entero})', exampleLatex: '\\mathrm{ifactor}(360) \\to 2^3\\cdot 3^2\\cdot 5' }
           },
           {
             shortcut: '4', label: '4: Mínimo común múltiplo',
-            iconSvg: menuIcon('<rect x="1" y="3" width="14" height="10" rx="2" stroke-width="1.2"/><text x="8" y="9.9" text-anchor="middle" fill="currentColor" stroke="none" font-size="5.5" font-weight="800" font-family="Segoe UI, Arial, sans-serif">mcm</text>'),
+            iconSvg: menuIcon('<text x="10" y="13.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" letter-spacing="-0.2" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">mcm</text>', 'gray'),
             latex: '\\mathrm{lcm}\\left(#?, #?\\right)',
             help: { desc: 'Calcula el mínimo común múltiplo (mcm) de dos enteros o polinomios.', syntaxLatex: '\\mathrm{lcm}(a,\\ b)', exampleLatex: '\\mathrm{lcm}(12,\\ 18) \\to 36' }
           },
           {
             shortcut: '5', label: '5: Máximo común divisor',
-            iconSvg: menuIcon('<rect x="1" y="3" width="14" height="10" rx="2" stroke-width="1.2"/><text x="8" y="9.9" text-anchor="middle" fill="currentColor" stroke="none" font-size="5.8" font-weight="800" font-family="Segoe UI, Arial, sans-serif">mcd</text>'),
+            iconSvg: menuIcon('<text x="10" y="13.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="700" letter-spacing="-0.15" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">mcd</text>', 'gray'),
             latex: '\\mathrm{gcd}\\left(#?, #?\\right)',
             help: { desc: 'Calcula el máximo común divisor (mcd) de dos enteros o polinomios.', syntaxLatex: '\\mathrm{gcd}(a,\\ b)', exampleLatex: '\\mathrm{gcd}(24,\\ 36) \\to 12' }
           },
           {
             shortcut: '6', label: '6: Resto',
-            iconSvg: menuIcon('<circle cx="4.6" cy="4.6" r="1.7" stroke-width="1.45"/><circle cx="11.4" cy="11.4" r="1.7" stroke-width="1.45"/><line x1="12.2" y1="3.4" x2="3.8" y2="12.6" stroke-width="1.6"/>'),
+            iconSvg: menuIcon('<circle cx="5.8" cy="5.8" r="2.1" stroke-width="1.85"/><circle cx="14.2" cy="14.2" r="2.1" stroke-width="1.85"/><line x1="15.2" y1="4.2" x2="4.8" y2="15.8" stroke-width="2"/>', 'gray'),
             latex: '\\mathrm{irem}\\left(#?, #?\\right)',
             help: { desc: 'Devuelve el resto (residuo) de la división entera del primer número entre el segundo.', syntaxLatex: '\\mathrm{irem}(\\text{dividendo},\\ \\text{divisor})', exampleLatex: '\\mathrm{irem}(17,\\ 5) \\to 2' }
           },
           {
             shortcut: '7', label: '7: Fracciones parciales',
-            iconSvg: menuIcon('<rect x="2.2" y="2.3" width="4.4" height="3.8" rx="0.9" stroke-width="1.25"/><line x1="1.2" y1="8" x2="7.6" y2="8" stroke-width="1.5"/><rect x="2.2" y="9.9" width="4.4" height="3.8" rx="0.9" stroke-width="1.25"/><line x1="11.7" y1="5.3" x2="11.7" y2="10.7" stroke-width="1.65"/><line x1="9" y1="8" x2="14.4" y2="8" stroke-width="1.65"/>'),
+            iconSvg: menuIcon('<rect x="2.8" y="2.8" width="5.4" height="4.6" rx="1.1" stroke-width="1.55"/><rect x="1.5" y="9.1" width="8" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><rect x="2.8" y="12.6" width="5.4" height="4.6" rx="1.1" stroke-width="1.55"/><rect x="13.7" y="6.6" width="2" height="6.8" rx="1" fill="currentColor" stroke="none"/><rect x="11.3" y="9" width="6.8" height="2" rx="1" fill="currentColor" stroke="none"/>', 'blue'),
             latex: '\\mathrm{propFrac}\\left(#?\\right)',
             help: { desc: 'Descompone una fracción algebraica racional en una suma de fracciones más simples.', syntaxLatex: '\\mathrm{propFrac}(\\text{fracción})', exampleLatex: '\\mathrm{propFrac}\\!\\left(\\frac{1}{x^2-1}\\right) \\to \\frac{1}{2(x-1)}-\\frac{1}{2(x+1)}' }
           },
           {
             shortcut: '8', label: '8: Conjugado complejo',
-            iconSvg: menuIcon('<line x1="4.4" y1="3.1" x2="11.6" y2="3.1" stroke-width="1.55"/><text x="8" y="13.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.2" font-weight="800" font-style="italic" font-family="Georgia, serif">z</text>'),
+            iconSvg: menuIcon('<rect x="5" y="3" width="10" height="2" rx="1" fill="currentColor" stroke="none"/><path d="M5.8 8.8H14.2L5.8 16.5H14.2" stroke-width="2"/>', 'dark'),
             latex: '\\mathrm{conj}\\left(#?\\right)',
             help: { desc: 'Calcula el conjugado complejo de un número o expresión, invirtiendo el signo de la parte imaginaria.', syntaxLatex: '\\mathrm{conj}(z)', exampleLatex: '\\mathrm{conj}(3+4i) \\to 3-4i' }
           },
           {
             shortcut: '9', label: '9: Parte real',
-            iconSvg: menuIcon('<text x="8" y="11.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="9.4" font-weight="800" font-family="Georgia, serif">Re</text>'),
+            iconSvg: menuIcon('<text x="10" y="14.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="12" font-weight="700" font-family="Georgia, Times New Roman, serif">Re</text>', 'dark'),
             latex: '\\mathrm{real}\\left(#?\\right)',
             help: { desc: 'Extrae únicamente la parte real de un número o expresión compleja.', syntaxLatex: '\\mathrm{real}(z)', exampleLatex: '\\mathrm{real}(3+4i) \\to 3' }
           }
@@ -3729,65 +4269,66 @@
       {
         shortcut: '3',
         title: '3: Álgebra',
-        iconSvg: '<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3L7.5 13M7.5 3L1.5 13"/><line x1="9.8" y1="6.2" x2="14.8" y2="6.2"/><line x1="9.8" y1="9.8" x2="14.8" y2="9.8"/></svg>',
+        iconSvg: menuIcon('<path d="M2.5 5L9.2 15M9.2 5L2.5 15" stroke-width="2.15"/><rect x="11.5" y="7" width="6.2" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="11.5" y="11" width="6.2" height="2" rx="1" fill="currentColor" stroke="none"/>', 'dark'),
         items: [
           {
             shortcut: '1', label: '1: Solve',
-            iconSvg: menuIcon('<path d="M1.8 5.2L5.8 11.2M5.8 5.2L1.8 11.2" stroke-width="1.6"/><line x1="7.4" y1="7" x2="10.4" y2="7" stroke-width="1.5"/><line x1="7.4" y1="9.6" x2="10.4" y2="9.6" stroke-width="1.5"/><path d="M11.8 6.2a1.6 1.6 0 0 1 2.7 1.1c0 .9-1.1 1.2-1.1 2.1" stroke-width="1.45"/><circle cx="13.4" cy="11.6" r="0.9" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<path d="M2.2 6.8L6.8 13.8M6.8 6.8L2.2 13.8" stroke-width="1.9"/><rect x="8.5" y="8" width="4.2" height="1.7" rx="0.85" fill="currentColor" stroke="none"/><rect x="8.5" y="11.3" width="4.2" height="1.7" rx="0.85" fill="currentColor" stroke="none"/><path d="M14.4 7.8a1.9 1.9 0 0 1 3.3 1.3c0 1.1-1.3 1.4-1.3 2.5" stroke-width="1.8"/><circle cx="16.4" cy="14.5" r="1.15" fill="currentColor" stroke="none"/>', 'blue'),
             latex: '\\mathrm{solve}\\left(#?, #?\\right)',
             help: { desc: 'Resuelve simbólicamente una ecuación o inecuación en los reales respecto a la variable indicada.', syntaxLatex: '\\mathrm{solve}(\\text{ecuación},\\ \\text{var})', exampleLatex: '\\mathrm{solve}(x^2-5x+6=0,\\ x) \\to x=2\\ \\text{o}\\ x=3' }
           },
           {
             shortcut: '2', label: '2: Factorizar',
-            iconSvg: menuIcon('<path d="M3.2 3.2C1.5 5.5 1.5 10.5 3.2 12.8" stroke-width="1.45"/><path d="M5.1 3.2C6.8 5.5 6.8 10.5 5.1 12.8" stroke-width="1.45"/><circle cx="8" cy="8" r="1.05" fill="currentColor" stroke="none"/><path d="M10.9 3.2C9.2 5.5 9.2 10.5 10.9 12.8" stroke-width="1.45"/><path d="M12.8 3.2C14.5 5.5 14.5 10.5 12.8 12.8" stroke-width="1.45"/>'),
+            iconSvg: menuIcon('<path d="M4 4C2 6.8 2 13.2 4 16" stroke-width="1.85"/><path d="M6.4 4C8.4 6.8 8.4 13.2 6.4 16" stroke-width="1.85"/><circle cx="10" cy="10" r="1.4" fill="currentColor" stroke="none"/><path d="M13.6 4C11.6 6.8 11.6 13.2 13.6 16" stroke-width="1.85"/><path d="M16 4C18 6.8 18 13.2 16 16" stroke-width="1.85"/>', 'gray'),
             latex: '\\mathrm{factor}\\left(#?\\right)',
             help: { desc: 'Factoriza un polinomio o expresión algebraica en producto de factores sobre los reales.', syntaxLatex: '\\mathrm{factor}(\\text{expresión})', exampleLatex: '\\mathrm{factor}(x^2-9) \\to (x-3)(x+3)' }
           },
           {
             shortcut: '3', label: '3: Expandir',
-            iconSvg: menuIcon('<polyline points="5.2 4.6 2 8 5.2 11.4"/><line x1="2.2" y1="8" x2="6.4" y2="8"/><polyline points="10.8 4.6 14 8 10.8 11.4"/><line x1="9.6" y1="8" x2="13.8" y2="8"/><circle cx="8" cy="8" r="1.15" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<polyline points="6.4 5.8 2.5 10 6.4 14.2" stroke-width="1.9"/><rect x="3" y="9.1" width="5" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><polyline points="13.6 5.8 17.5 10 13.6 14.2" stroke-width="1.9"/><rect x="12" y="9.1" width="5" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.5" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{expand}\\left(#?\\right)',
             help: { desc: 'Desarrolla productos, potencias y paréntesis de una expresión algebraica.', syntaxLatex: '\\mathrm{expand}(\\text{expresión})', exampleLatex: '\\mathrm{expand}((x+2)^2) \\to x^2+4x+4' }
           },
           {
             shortcut: '4', label: '4: Ceros',
-            iconSvg: menuIcon('<line x1="1.6" y1="9.2" x2="14.4" y2="9.2" stroke-width="1.2"/><path d="M2.4 3Q8 19 13.6 3" stroke-width="1.45"/><circle cx="5.35" cy="9.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="10.65" cy="9.2" r="1.5" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<rect x="2" y="10.7" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M3 3.8Q10 23.5 17 3.8" stroke-width="1.85"/><circle cx="6.7" cy="11.5" r="2" fill="currentColor" stroke="none"/><circle cx="13.3" cy="11.5" r="2" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{zeros}\\left(#?, x\\right)',
             help: { desc: 'Encuentra la lista de raíces reales donde la expresión se anula (= 0) para la variable indicada.', syntaxLatex: '\\mathrm{zeros}(\\text{expresión},\\ x)', exampleLatex: '\\mathrm{zeros}(x^2-4,\\ x) \\to \\{-2,\\ 2\\}' }
           },
           {
             shortcut: '5', label: '5: Completar el cuadrado',
-            iconSvg: menuIcon('<rect x="2.2" y="2.2" width="11.6" height="11.6" rx="1.3" stroke-width="1.35"/><line x1="9.6" y1="2.2" x2="9.6" y2="13.8" stroke-width="1.1"/><line x1="2.2" y1="9.6" x2="13.8" y2="9.6" stroke-width="1.1"/><rect x="9.6" y="9.6" width="4.2" height="4.2" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<rect x="3" y="3" width="14" height="14" rx="2" stroke-width="1.75"/><rect x="11.2" y="3" width="1.5" height="14" fill="currentColor" stroke="none"/><rect x="3" y="11.2" width="14" height="1.5" fill="currentColor" stroke="none"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="0.8" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{completeSquare}\\left(#?, x\\right)',
             help: { desc: 'Reescribe una expresión cuadrática en forma canónica completando el cuadrado.', syntaxLatex: '\\mathrm{completeSquare}(\\text{expr},\\ x)', exampleLatex: '\\mathrm{completeSquare}(x^2+6x+5,\\ x) \\to (x+3)^2-4' }
           },
           {
             shortcut: '6', label: '6: Resolución numérica',
-            iconSvg: menuIcon('<path d="M1.8 4.8L6.2 11.2M6.2 4.8L1.8 11.2" stroke-width="1.65"/><path d="M8.2 6.6C9.3 5.3 10.5 5.3 11.4 6.6S13.3 7.9 14.4 6.6" stroke-width="1.45"/><path d="M8.2 10.1C9.3 8.8 10.5 8.8 11.4 10.1S13.3 11.4 14.4 10.1" stroke-width="1.45"/>'),
+            iconSvg: menuIcon('<path d="M2.4 6L7.6 14M7.6 6L2.4 14" stroke-width="2"/><path d="M10.2 8.2C11.6 6.6 13.1 6.6 14.3 8.2S16.6 9.8 18 8.2" stroke-width="1.85"/><path d="M10.2 12.6C11.6 11 13.1 11 14.3 12.6S16.6 14.2 18 12.6" stroke-width="1.85"/>', 'blue'),
             latex: '\\mathrm{nSolve}\\left(#?, #?\\right)',
             help: { desc: 'Busca una solución decimal aproximada para una ecuación, útil cuando no hay solución simbólica cerrada.', syntaxLatex: '\\mathrm{nSolve}(\\text{ecuación},\\ \\text{var})', exampleLatex: '\\mathrm{nSolve}(\\cos(x)=x,\\ x) \\to 0.739085' }
           },
           {
-            shortcut: '7', label: '7: Sistema de ecuaciones 2×2',
-            iconSvg: menuIcon('<path d="M5.4 2.5C3.8 2.5 3.8 3.8 3.8 5.2v1.2C3.8 7.3 3 8 2.1 8c.9 0 1.7.7 1.7 1.6v1.2c0 1.4 0 2.7 1.6 2.7" stroke-width="1.45"/><line x1="7.4" y1="5.6" x2="13.8" y2="5.6" stroke-width="1.55"/><line x1="7.4" y1="10.4" x2="13.8" y2="10.4" stroke-width="1.55"/>'),
-            latex: '\\mathrm{solve}\\left(\\left[#?=#?, #?=#?\\right], \\left[x, y\\right]\\right)',
-            help: { desc: 'Inserta la plantilla de solve preparada para resolver un sistema simultáneo de dos ecuaciones en x e y.', syntaxLatex: '\\mathrm{solve}([\\text{ec}_1,\\ \\text{ec}_2],\\ [x,\\ y])', exampleLatex: '\\mathrm{solve}([x+y=5,\\ x-y=1],\\ [x,\\ y]) \\to x=3,\\ y=2' }
+            shortcut: '7', label: '7: Sistema de ecuaciones n×n',
+            iconSvg: menuIcon('<path d="M6.8 3.2C4.8 3.2 4.8 4.8 4.8 6.5V8c0 1.1-1 2-2.1 2c1.1 0 2.1.9 2.1 2v1.5c0 1.7 0 3.3 2 3.3" stroke-width="1.85"/><rect x="9" y="6.2" width="8.5" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="9" y="11.8" width="8.5" height="2" rx="1" fill="currentColor" stroke="none"/>', 'dark'),
+            keepModalOpen: true,
+            action: () => openCustomSystemModal(() => openCategorySubmenu(2)),
+            help: { desc: 'Abre el asistente para elegir la cantidad de ecuaciones (n) y las variables a despejar, e inserta una llave alta con n ramas.', syntaxLabel: 'Asistente visual', syntaxLatex: '\\mathrm{solve}\\!\\left(\\begin{cases}\\square \\\\ \\vdots\\end{cases},\\ [x, y, \\dots]\\right)', exampleLatex: '\\mathrm{solve}\\!\\left(\\begin{cases}x+y=5 \\\\ x-y=1\\end{cases},\\ [x, y]\\right) \\to [3,\\ 2]' }
           },
           {
             shortcut: '8', label: '8: Resolución compleja',
-            iconSvg: menuIcon('<text x="4.6" y="12.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.2" font-weight="800" font-style="italic" font-family="Georgia, serif">i</text><line x1="8.2" y1="6.4" x2="14.2" y2="6.4" stroke-width="1.65"/><line x1="8.2" y1="9.8" x2="14.2" y2="9.8" stroke-width="1.65"/>'),
+            iconSvg: menuIcon('<circle cx="6.2" cy="5.3" r="1.45" fill="currentColor" stroke="none"/><path d="M4.6 8.8H6.3L5.3 15.2H7" stroke-width="1.95"/><rect x="10.2" y="7.5" width="7.2" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="10.2" y="11.5" width="7.2" height="2" rx="1" fill="currentColor" stroke="none"/>', 'dark'),
             latex: '\\mathrm{cSolve}\\left(#?, #?\\right)',
             help: { desc: 'Resuelve una ecuación incluyendo también soluciones en el plano complejo (con unidad imaginaria i).', syntaxLatex: '\\mathrm{cSolve}(\\text{ecuación},\\ \\text{var})', exampleLatex: '\\mathrm{cSolve}(x^2+1=0,\\ x) \\to x=-i\\ \\text{o}\\ x=i' }
           },
           {
             shortcut: '9', label: '9: Factorización compleja',
-            iconSvg: menuIcon('<path d="M4.8 2.8C2.4 5.2 2.4 10.8 4.8 13.2" stroke-width="1.5"/><path d="M11.2 2.8C13.6 5.2 13.6 10.8 11.2 13.2" stroke-width="1.5"/><text x="8" y="11.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.2" font-weight="800" font-style="italic" font-family="Georgia, serif">i</text>'),
+            iconSvg: menuIcon('<path d="M6 3.5C3 6.5 3 13.5 6 16.5" stroke-width="1.9"/><path d="M14 3.5C17 6.5 17 13.5 14 16.5" stroke-width="1.9"/><circle cx="10.4" cy="5.6" r="1.35" fill="currentColor" stroke="none"/><path d="M9 8.8H10.5L9.5 14.8H11" stroke-width="1.9"/>', 'dark'),
             latex: '\\mathrm{cFactor}\\left(#?\\right)',
             help: { desc: 'Factoriza un polinomio completamente incluyendo factores con coeficientes complejos.', syntaxLatex: '\\mathrm{cFactor}(\\text{expresión})', exampleLatex: '\\mathrm{cFactor}(x^2+4) \\to (x-2i)(x+2i)' }
           },
           {
             shortcut: 'a', label: 'A: Ceros complejos',
-            iconSvg: menuIcon('<line x1="1.8" y1="8" x2="14.2" y2="8" stroke-width="1.2"/><line x1="6.2" y1="2" x2="6.2" y2="14" stroke-width="1.2"/><circle cx="10.8" cy="4.4" r="1.6" fill="currentColor" stroke="none"/><circle cx="10.8" cy="11.6" r="1.6" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<rect x="2" y="9.2" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><rect x="7" y="2.5" width="1.6" height="15" rx="0.8" fill="currentColor" stroke="none"/><circle cx="13.5" cy="5.5" r="2.1" fill="currentColor" stroke="none"/><circle cx="13.5" cy="14.5" r="2.1" fill="currentColor" stroke="none"/>', 'dark'),
             latex: '\\mathrm{cZeros}\\left(#?, x\\right)',
             help: { desc: 'Devuelve todas las raíces reales y complejas donde la expresión es igual a cero.', syntaxLatex: '\\mathrm{cZeros}(\\text{expresión},\\ x)', exampleLatex: '\\mathrm{cZeros}(x^2+1,\\ x) \\to \\{-i,\\ i\\}' }
           }
@@ -3796,65 +4337,65 @@
       {
         shortcut: '4',
         title: '4: Cálculo',
-        iconSvg: '<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M11 2.8c-.4-.7-1.4-.9-2-.2-.5.6-.7 1.7-.9 4l-.4 3.1c-.2 2.1-.4 3-.9 3.6-.6.7-1.6.5-2-.2"/></svg>',
+        iconSvg: menuIcon('<path d="M13.6 3.5c-.5-.9-1.7-1.1-2.4-.3-.6.8-.9 2.2-1.1 5l-.5 3.6c-.2 2.6-.5 3.8-1.1 4.6-.7.8-1.9.6-2.4-.3" stroke-width="2.2"/>', 'blue'),
         items: [
           {
             shortcut: '1', label: '1: Derivada',
-            iconSvg: menuIcon('<text x="8" y="6.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.2" font-weight="800" font-family="Segoe UI, Arial, sans-serif">d</text><line x1="2.8" y1="8.1" x2="13.2" y2="8.1" stroke-width="1.4"/><text x="8" y="14.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.8" font-weight="800" font-family="Segoe UI, Arial, sans-serif">dx</text>'),
+            iconSvg: menuIcon('<text x="10" y="7.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.6" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">d</text><rect x="3.5" y="9.1" width="13" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><text x="10" y="17.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">dx</text>', 'blue'),
             latex: '\\frac{\\mathrm{d}}{\\mathrm{d}#?}\\left(#?\\right)',
             help: { desc: 'Inserta la plantilla 2D de primera derivada respecto a la variable que indiques en el denominador.', syntaxLatex: '\\frac{\\mathrm{d}}{\\mathrm{d}\\square}(\\square)', exampleLatex: '\\frac{\\mathrm{d}}{\\mathrm{d}x}(x^3+2x) \\to 3x^2+2' }
           },
           {
             shortcut: '2', label: '2: Derivada n-ésima',
-            iconSvg: menuIcon('<text x="8" y="6.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.8" font-weight="800" font-family="Segoe UI, Arial, sans-serif">d<tspan dy="-2" font-size="4.6" font-style="italic">n</tspan></text><line x1="2.2" y1="8.2" x2="13.8" y2="8.2" stroke-width="1.4"/><text x="8" y="14.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">dx<tspan dy="-2" font-size="4.4" font-style="italic">n</tspan></text>'),
+            iconSvg: menuIcon('<text x="10" y="8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">d<tspan dy="-2.2" font-size="5.8" font-style="italic" font-family="Georgia, Times New Roman, serif">n</tspan></text><rect x="2.8" y="9.1" width="14.4" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><text x="10" y="17.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">dx<tspan dy="-2.2" font-size="5.6" font-style="italic" font-family="Georgia, Times New Roman, serif">n</tspan></text>', 'gray'),
             latex: '\\frac{\\mathrm{d}^{#?}}{\\mathrm{d}#?^{#?}}\\left(#?\\right)',
             help: { desc: 'Inserta la plantilla 2D de derivada de orden n (segunda, tercera, etc.) respecto a una variable.', syntaxLatex: '\\frac{\\mathrm{d}^{\\square}}{\\mathrm{d}\\square^{\\square}}(\\square)', exampleLatex: '\\frac{\\mathrm{d}^2}{\\mathrm{d}x^2}(\\sin(x)) \\to -\\sin(x)' }
           },
           {
             shortcut: '3', label: '3: Integral indefinida',
-            iconSvg: menuIcon('<path d="M11 2.8c-.4-.7-1.4-.9-2-.2-.5.6-.7 1.7-.9 4l-.4 3.1c-.2 2.1-.4 3-.9 3.6-.6.7-1.6.5-2-.2" stroke-width="1.75"/>'),
+            iconSvg: menuIcon('<path d="M13.6 3.5c-.5-.9-1.7-1.1-2.4-.3-.6.8-.9 2.2-1.1 5l-.5 3.6c-.2 2.6-.5 3.8-1.1 4.6-.7.8-1.9.6-2.4-.3" stroke-width="2.2"/>', 'blue'),
             latex: '\\int \\boxed{#?} \\, \\boxed{\\mathrm{d}#?}',
             help: { desc: 'Inserta la plantilla 2D para calcular la primitiva (antiderivada) simbólica de una función.', syntaxLatex: '\\int \\square\\,\\mathrm{d}\\square', exampleLatex: '\\int 2x\\,\\mathrm{d}x \\to x^2' }
           },
           {
             shortcut: '4', label: '4: Integral definida',
-            iconSvg: menuIcon('<path d="M8.4 2.8c-.4-.7-1.3-.9-1.9-.2-.5.6-.6 1.7-.8 4l-.4 3.1c-.2 2.1-.4 3-.8 3.6-.5.7-1.5.5-1.9-.2" stroke-width="1.7"/><text x="12" y="5.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="5.8" font-weight="800" font-style="italic" font-family="Georgia, serif">b</text><text x="11.2" y="14.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="5.8" font-weight="800" font-style="italic" font-family="Georgia, serif">a</text>'),
+            iconSvg: menuIcon('<path d="M10.4 3.6c-.5-.8-1.6-1-2.3-.2-.6.7-.8 2.1-1 4.8l-.5 3.6c-.2 2.6-.5 3.7-1 4.5-.6.8-1.8.6-2.3-.2" stroke-width="2.1"/><text x="14.8" y="7.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.8" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">b</text><text x="13.8" y="17.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.8" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">a</text>', 'blue'),
             latex: '\\int_{#?}^{#?} \\boxed{#?} \\, \\boxed{\\mathrm{d}#?}',
             help: { desc: 'Inserta la plantilla 2D para integrar una función entre un límite inferior y un límite superior.', syntaxLatex: '\\int_{\\square}^{\\square} \\square\\,\\mathrm{d}\\square', exampleLatex: '\\int_{0}^{1} x^2\\,\\mathrm{d}x \\to \\frac{1}{3}' }
           },
           {
             shortcut: '5', label: '5: Límite',
-            iconSvg: menuIcon('<text x="8" y="8.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.8" font-weight="800" font-family="Segoe UI, Arial, sans-serif">lim</text><line x1="3.4" y1="12.2" x2="12.4" y2="12.2" stroke-width="1.35"/><polyline points="10.2 10.3 12.6 12.2 10.2 14.1" stroke-width="1.35"/>'),
+            iconSvg: menuIcon('<text x="10" y="10.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="9.6" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">lim</text><rect x="4" y="14.1" width="10.6" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><polyline points="12.6 12.4 15.8 15 12.6 17.6" stroke-width="1.8"/>', 'gray'),
             latex: '\\lim_{#?\\to #?}\\left(#?\\right)',
             help: { desc: 'Inserta la plantilla 2D para evaluar el límite de una expresión cuando la variable tiende a un valor o a infinito.', syntaxLatex: '\\lim_{\\square\\to \\square}(\\square)', exampleLatex: '\\lim_{x\\to 0}\\!\\left(\\frac{\\sin(x)}{x}\\right) \\to 1' }
           },
           {
             shortcut: '6', label: '6: Sumatoria',
-            iconSvg: menuIcon('<polyline points="12.5 3.6 12.5 2.4 3.5 2.4 8.8 8 3.5 13.6 12.5 13.6 12.5 12.4" stroke-width="1.6"/>'),
+            iconSvg: menuIcon('<polyline points="15.5 4.8 15.5 3 4.5 3 11 10 4.5 17 15.5 17 15.5 15.2" stroke-width="2"/>', 'dark'),
             latex: '\\sum_{#?=#?}^{#?}\\left(#?\\right)',
             help: { desc: 'Inserta la plantilla 2D de suma (notación sigma) desde un índice inicial hasta uno final.', syntaxLatex: '\\sum_{\\square=\\square}^{\\square}(\\square)', exampleLatex: '\\sum_{k=1}^{4}(k^2) \\to 30' }
           },
           {
             shortcut: '7', label: '7: Productoria',
-            iconSvg: menuIcon('<line x1="2.4" y1="3" x2="13.6" y2="3" stroke-width="1.65"/><line x1="5" y1="3" x2="5" y2="13.4" stroke-width="1.65"/><line x1="11" y1="3" x2="11" y2="13.4" stroke-width="1.65"/><line x1="3.6" y1="13.4" x2="6.4" y2="13.4" stroke-width="1.3"/><line x1="9.6" y1="13.4" x2="12.4" y2="13.4" stroke-width="1.3"/>'),
+            iconSvg: menuIcon('<rect x="3" y="3" width="14" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="5.5" y="4" width="2" height="12.5" fill="currentColor" stroke="none"/><rect x="12.5" y="4" width="2" height="12.5" fill="currentColor" stroke="none"/><rect x="4" y="15.4" width="5" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><rect x="11" y="15.4" width="5" height="1.6" rx="0.8" fill="currentColor" stroke="none"/>', 'dark'),
             latex: '\\prod_{#?=#?}^{#?}\\left(#?\\right)',
             help: { desc: 'Inserta la plantilla 2D de producto iterado (notación pi) sobre un rango de índices.', syntaxLatex: '\\prod_{\\square=\\square}^{\\square}(\\square)', exampleLatex: '\\prod_{k=1}^{4}(k) \\to 24' }
           },
           {
             shortcut: '8', label: '8: Polinomio de Taylor',
-            iconSvg: menuIcon('<path d="M2 12.5C4.5 3.5 8 3.5 10.5 8.5S13.5 12.5 14.5 7.5" stroke-width="1.35"/><path d="M3 10.5Q8 2.2 13 10.5" stroke-width="1.3" stroke-dasharray="2.1 1.6"/><circle cx="7.4" cy="5.7" r="1.4" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<path d="M2.5 15.5C5.6 4.4 10 4.4 13.1 10.6S16.9 15.6 18 9.4" stroke-width="1.8"/><path d="M3.8 13.1Q10 2.8 16.2 13.1" stroke-width="1.65" stroke-dasharray="2.4 2"/><circle cx="9.3" cy="7.2" r="1.85" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{taylor}\\left(#?, x, 5, 0\\right)',
             help: { desc: 'Genera el polinomio de Taylor de la expresión respecto a la variable, hasta el grado indicado y centrado en un punto.', syntaxLatex: '\\mathrm{taylor}(\\text{expr},\\ x,\\ \\text{grado},\\ \\text{centro})', exampleLatex: '\\mathrm{taylor}(e^x,\\ x,\\ 3,\\ 0) \\to 1+x+\\frac{x^2}{2}+\\frac{x^3}{6}' }
           },
           {
             shortcut: '9', label: '9: Ecuación diferencial',
-            iconSvg: menuIcon('<text x="8" y="11.3" text-anchor="middle" fill="currentColor" stroke="none" font-size="9.6" font-weight="800" font-family="Segoe UI, Arial, sans-serif">dy</text>'),
+            iconSvg: menuIcon('<text x="10" y="14.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="12" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">dy</text>', 'blue'),
             latex: "\\mathrm{deSolve}\\left(y'=#?, x, y\\right)",
             help: { desc: 'Resuelve ecuaciones diferenciales ordinarias (EDO) escritas con y\' en función de x e y.', syntaxLatex: "\\mathrm{deSolve}(y'=\\square,\\ x,\\ y)", exampleLatex: "\\mathrm{deSolve}(y'=y,\\ x,\\ y) \\to c_0 e^x" }
           },
           {
             shortcut: 'a', label: 'A: Derivación implícita',
-            iconSvg: menuIcon('<ellipse cx="7.4" cy="8.8" rx="4.8" ry="3.8" stroke-width="1.4"/><line x1="6.2" y1="3.2" x2="14.2" y2="8.2" stroke-width="1.4"/><circle cx="10.2" cy="5.7" r="1.35" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<ellipse cx="9.2" cy="11" rx="6" ry="4.7" stroke-width="1.85"/><line x1="7.8" y1="4" x2="17.6" y2="10.2" stroke-width="1.85"/><circle cx="12.7" cy="7.1" r="1.85" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{impDiff}\\left(#?=#?, x, y\\right)',
             help: { desc: 'Calcula dy/dx para una relación implícita entre x e y sin necesidad de despejar y previamente.', syntaxLatex: '\\mathrm{impDiff}(\\text{ecuación},\\ x,\\ y)', exampleLatex: '\\mathrm{impDiff}(x^2+y^2=1,\\ x,\\ y) \\to -\\frac{x}{y}' }
           }
@@ -3863,67 +4404,67 @@
       {
         shortcut: '5',
         title: '5: Probabilidad',
-        iconSvg: '<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.3"/><circle cx="5.2" cy="5.2" r="1.05" fill="currentColor" stroke="none"/><circle cx="10.8" cy="5.2" r="1.05" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.05" fill="currentColor" stroke="none"/><circle cx="5.2" cy="10.8" r="1.05" fill="currentColor" stroke="none"/><circle cx="10.8" cy="10.8" r="1.05" fill="currentColor" stroke="none"/></svg>',
+        iconSvg: menuIcon('<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M5.5 2.5H14.5A3 3 0 0 1 17.5 5.5V14.5A3 3 0 0 1 14.5 17.5H5.5A3 3 0 0 1 2.5 14.5V5.5A3 3 0 0 1 5.5 2.5ZM7.75 6.4A1.35 1.35 0 1 0 5.05 6.4A1.35 1.35 0 1 0 7.75 6.4ZM14.95 6.4A1.35 1.35 0 1 0 12.25 6.4A1.35 1.35 0 1 0 14.95 6.4ZM11.35 10A1.35 1.35 0 1 0 8.65 10A1.35 1.35 0 1 0 11.35 10ZM7.75 13.6A1.35 1.35 0 1 0 5.05 13.6A1.35 1.35 0 1 0 7.75 13.6ZM14.95 13.6A1.35 1.35 0 1 0 12.25 13.6A1.35 1.35 0 1 0 14.95 13.6Z"/>', 'gray'),
         items: [
           {
             shortcut: '1', label: '1: Factorial',
-            iconSvg: menuIcon('<text x="5.4" y="12" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.2" font-weight="800" font-style="italic" font-family="Georgia, serif">n</text><line x1="11.4" y1="3.2" x2="11.4" y2="9.5" stroke-width="1.9"/><circle cx="11.4" cy="12.4" r="1.15" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<text x="6.8" y="15" text-anchor="middle" fill="currentColor" stroke="none" font-size="13.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">n</text><rect x="13.3" y="3.8" width="2.2" height="8.2" rx="1.1" fill="currentColor" stroke="none"/><circle cx="14.4" cy="15.4" r="1.45" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '!',
             help: { desc: 'Inserta el operador factorial (!), que multiplica todos los enteros positivos desde 1 hasta n.', syntaxLatex: 'n!', exampleLatex: '5! \\to 120' }
           },
           {
             shortcut: '2', label: '2: Permutaciones',
-            iconSvg: menuIcon('<text x="3.1" y="13" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">n</text><text x="8" y="11.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">P</text><text x="12.9" y="13" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">r</text>'),
+            iconSvg: menuIcon('<text x="3.8" y="16.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">n</text><text x="10" y="14.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">P</text><text x="16.2" y="16.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">r</text>', 'gray'),
             latex: '\\mathrm{nPr}\\left(#?, #?\\right)',
             help: { desc: 'Calcula el número de formas de ordenar r elementos tomados de un total de n (importa el orden).', syntaxLatex: '\\mathrm{nPr}(n,\\ r)', exampleLatex: '\\mathrm{nPr}(5,\\ 2) \\to 20' }
           },
           {
             shortcut: '3', label: '3: Combinaciones',
-            iconSvg: menuIcon('<text x="3.1" y="13" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">n</text><text x="8" y="11.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">C</text><text x="12.9" y="13" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-style="italic" font-family="Georgia, serif">r</text>'),
+            iconSvg: menuIcon('<text x="3.8" y="16.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">n</text><text x="10" y="14.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="13.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">C</text><text x="16.2" y="16.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">r</text>', 'gray'),
             latex: '\\mathrm{nCr}\\left(#?, #?\\right)',
             help: { desc: 'Calcula el coeficiente binomial: formas de elegir r elementos de n sin importar el orden.', syntaxLatex: '\\mathrm{nCr}(n,\\ r)', exampleLatex: '\\mathrm{nCr}(5,\\ 2) \\to 10' }
           },
-          { shortcut: '4', label: '4: Distribuciones', iconSvg: menuIcon('<line x1="1.6" y1="12.8" x2="14.4" y2="12.8" stroke-width="1.2"/><path d="M2 12.6C4.4 12.6 5.6 3.2 8 3.2S11.6 12.6 14 12.6" stroke-width="1.6"/>'), hasSubmenu: true, keepModalOpen: true, action: () => openDistributionsSubmenu(() => openCategorySubmenu(4)) }
+          { shortcut: '4', label: '4: Distribuciones', iconSvg: menuIcon('<rect x="2" y="15.4" width="16" height="1.6" rx="0.8" fill="currentColor" stroke="none"/><path d="M2.5 15.8C5.6 15.8 7 4 10 4S14.4 15.8 17.5 15.8" stroke-width="2"/>', 'blue'), hasSubmenu: true, keepModalOpen: true, action: () => openDistributionsSubmenu(() => openCategorySubmenu(4)) }
         ]
       },
       {
         shortcut: '6',
         title: '6: Estadística',
-        iconSvg: '<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="12.5" width="12" height="1.4" rx="0.5"/><rect x="3" y="7.5" width="2.4" height="4.5" rx="0.5"/><rect x="6.8" y="3.2" width="2.4" height="8.8" rx="0.5"/><rect x="10.6" y="5.5" width="2.4" height="6.5" rx="0.5"/></svg>',
+        iconSvg: menuIcon('<rect x="2" y="16" width="16" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="3" y="9" width="3" height="6" rx="1" fill="currentColor" stroke="none"/><rect x="8.5" y="3" width="3" height="12" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="6" width="3" height="9" rx="1" fill="currentColor" stroke="none"/>', 'gray'),
         items: [
           {
             shortcut: '1', label: '1: Media',
-            iconSvg: menuIcon('<line x1="4.4" y1="3.4" x2="11.6" y2="3.4" stroke-width="1.55"/><text x="8" y="13.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="11" font-weight="800" font-style="italic" font-family="Georgia, serif">x</text>'),
+            iconSvg: menuIcon('<rect x="4" y="3" width="12" height="2" rx="1" fill="currentColor" stroke="none"/><path d="M5.6 9.1C6.8 8.2 7.9 8.5 8.6 9.9L11.4 15.5C12.1 16.9 13.2 17.2 14.4 16.3" stroke-width="2"/><path d="M14.2 8.7L5.8 16.8" stroke-width="2"/>', 'blue'),
             latex: '\\mathrm{mean}\\left(\\left[#?, #?\\right]\\right)',
             help: { desc: 'Calcula el promedio aritmético de una lista de valores entre corchetes.', syntaxLatex: '\\mathrm{mean}([x_1,\\ x_2,\\ \\dots])', exampleLatex: '\\mathrm{mean}([2,\\ 4,\\ 9]) \\to 5' }
           },
           {
             shortcut: '2', label: '2: Mediana',
-            iconSvg: menuIcon('<line x1="1.6" y1="8" x2="4.4" y2="8" stroke-width="1.35"/><line x1="11.6" y1="8" x2="14.4" y2="8" stroke-width="1.35"/><line x1="1.6" y1="5.5" x2="1.6" y2="10.5" stroke-width="1.35"/><line x1="14.4" y1="5.5" x2="14.4" y2="10.5" stroke-width="1.35"/><rect x="4.4" y="4.2" width="7.2" height="7.6" rx="1" stroke-width="1.35"/><line x1="8" y1="4.2" x2="8" y2="11.8" stroke-width="2"/>'),
+            iconSvg: menuIcon('<rect x="2" y="7" width="1.8" height="6" rx="0.9" fill="currentColor" stroke="none"/><rect x="2" y="9.1" width="4" height="1.8" rx="0.5" fill="currentColor" stroke="none"/><rect x="14" y="9.1" width="4" height="1.8" rx="0.5" fill="currentColor" stroke="none"/><rect x="16.2" y="7" width="1.8" height="6" rx="0.9" fill="currentColor" stroke="none"/><rect x="5.5" y="5" width="9" height="10" rx="1.6" stroke-width="1.8"/><rect x="9" y="5" width="2" height="10" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{median}\\left(\\left[#?, #?\\right]\\right)',
             help: { desc: 'Devuelve el valor central de una lista ordenada de datos (o el promedio de los dos centrales si la cantidad es par).', syntaxLatex: '\\mathrm{median}([x_1,\\ x_2,\\ \\dots])', exampleLatex: '\\mathrm{median}([1,\\ 3,\\ 7,\\ 9]) \\to 5' }
           },
           {
             shortcut: '3', label: '3: Desv. estándar muestral',
-            iconSvg: menuIcon('<text x="6.6" y="11.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.2" font-weight="800" font-style="italic" font-family="Georgia, serif">s</text><text x="11.4" y="13.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.2" font-weight="800" font-style="italic" font-family="Georgia, serif">x</text>'),
+            iconSvg: menuIcon('<text x="8.2" y="14.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="14.4" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">s</text><text x="14.4" y="17" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">x</text>', 'gray'),
             latex: '\\mathrm{stDevSamp}\\left(\\left[#?, #?\\right]\\right)',
             help: { desc: 'Calcula la desviación estándar muestral (con denominador n − 1) de una lista de datos.', syntaxLatex: '\\mathrm{stDevSamp}([x_1,\\ x_2,\\ \\dots])', exampleLatex: '\\mathrm{stDevSamp}([2,\\ 4,\\ 6]) \\to 2' }
           },
           {
             shortcut: '4', label: '4: Desv. estándar poblacional',
-            iconSvg: menuIcon('<text x="6.8" y="11.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="11" font-weight="800" font-style="italic" font-family="Georgia, serif">σ</text><text x="11.8" y="13.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.2" font-weight="800" font-style="italic" font-family="Georgia, serif">x</text>'),
+            iconSvg: menuIcon('<text x="8.2" y="14.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="14.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">σ</text><text x="14.6" y="17" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">x</text>', 'dark'),
             latex: '\\mathrm{stDevPop}\\left(\\left[#?, #?\\right]\\right)',
             help: { desc: 'Calcula la desviación estándar poblacional (con denominador n) de una lista de datos.', syntaxLatex: '\\mathrm{stDevPop}([x_1,\\ x_2,\\ \\dots])', exampleLatex: '\\mathrm{stDevPop}([2,\\ 4,\\ 6]) \\to \\sqrt{\\tfrac{8}{3}}' }
           },
           {
             shortcut: '5', label: '5: Varianza muestral',
-            iconSvg: menuIcon('<text x="6.4" y="12.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="11" font-weight="800" font-style="italic" font-family="Georgia, serif">s</text><text x="11.4" y="6.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">2</text>'),
+            iconSvg: menuIcon('<text x="7.8" y="15.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="14.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">s</text><text x="14.2" y="8.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.4" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">2</text>', 'gray'),
             latex: '\\mathrm{varSamp}\\left(\\left[#?, #?\\right]\\right)',
             help: { desc: 'Calcula la varianza muestral s² (con denominador n − 1) de una lista de datos.', syntaxLatex: '\\mathrm{varSamp}([x_1,\\ x_2,\\ \\dots])', exampleLatex: '\\mathrm{varSamp}([2,\\ 4,\\ 6]) \\to 4' }
           },
           {
             shortcut: '6', label: '6: Varianza poblacional',
-            iconSvg: menuIcon('<text x="6.4" y="12.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="11" font-weight="800" font-style="italic" font-family="Georgia, serif">σ</text><text x="11.6" y="6.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">2</text>'),
+            iconSvg: menuIcon('<text x="7.8" y="15.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="14.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">σ</text><text x="14.6" y="8.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.4" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">2</text>', 'dark'),
             latex: '\\mathrm{varPop}\\left(\\left[#?, #?\\right]\\right)',
             help: { desc: 'Calcula la varianza poblacional σ² (con denominador n) de una lista de datos.', syntaxLatex: '\\mathrm{varPop}([x_1,\\ x_2,\\ \\dots])', exampleLatex: '\\mathrm{varPop}([2,\\ 4,\\ 6]) \\to \\frac{8}{3}' }
           }
@@ -3932,66 +4473,66 @@
       {
         shortcut: '7',
         title: '7: Matriz y Vector',
-        iconSvg: '<svg class="menu-cat-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5H2.5v11h2M11.5 2.5h2v11h-2"/><circle cx="6" cy="5.7" r="1.05" fill="currentColor" stroke="none"/><circle cx="10" cy="5.7" r="1.05" fill="currentColor" stroke="none"/><circle cx="6" cy="10.3" r="1.05" fill="currentColor" stroke="none"/><circle cx="10" cy="10.3" r="1.05" fill="currentColor" stroke="none"/></svg>',
+        iconSvg: menuIcon('<path d="M5.5 3H3V17H5.5M14.5 3H17V17H14.5" stroke-width="1.9"/><circle cx="7.5" cy="7.2" r="1.45" fill="currentColor" stroke="none"/><circle cx="12.5" cy="7.2" r="1.45" fill="currentColor" stroke="none"/><circle cx="7.5" cy="12.8" r="1.45" fill="currentColor" stroke="none"/><circle cx="12.5" cy="12.8" r="1.45" fill="currentColor" stroke="none"/>', 'dark'),
         items: [
           {
             shortcut: '1', label: '1: Matriz n×m',
-            iconSvg: menuIcon('<path d="M4.2 2.4H2.2v11.2h2M11.8 2.4h2v11.2h-2" stroke-width="1.35"/><circle cx="5.4" cy="5" r="0.9" fill="currentColor" stroke="none"/><circle cx="8" cy="5" r="0.9" fill="currentColor" stroke="none"/><circle cx="10.6" cy="5" r="0.9" fill="currentColor" stroke="none"/><circle cx="5.4" cy="8" r="0.9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="0.9" fill="currentColor" stroke="none"/><circle cx="10.6" cy="8" r="0.9" fill="currentColor" stroke="none"/><circle cx="5.4" cy="11" r="0.9" fill="currentColor" stroke="none"/><circle cx="8" cy="11" r="0.9" fill="currentColor" stroke="none"/><circle cx="10.6" cy="11" r="0.9" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<path d="M5.2 3H2.8V17H5.2M14.8 3H17.2V17H14.8" stroke-width="1.8"/><circle cx="6.8" cy="6.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="10" cy="6.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="13.2" cy="6.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="6.8" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="13.2" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="6.8" cy="13.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="10" cy="13.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="13.2" cy="13.8" r="1.15" fill="currentColor" stroke="none"/>', 'blue'),
             keepModalOpen: true,
             action: () => openCustomMatrixModal(() => openCategorySubmenu(6)),
             help: { desc: 'Abre el asistente para elegir filas y columnas e insertar una matriz editable 2D.', syntaxLabel: 'Asistente visual', syntaxLatex: '\\begin{bmatrix}\\square & \\square \\\\ \\square & \\square\\end{bmatrix}_{n\\times m}', exampleText: 'Elige filas (1–9) y columnas (1–9), confirma y rellena cada casilla con Tab o flechas.' }
           },
           {
             shortcut: '2', label: '2: Matriz identidad',
-            iconSvg: menuIcon('<path d="M4.5 2.5H2.5v11h2M11.5 2.5h2v11h-2" stroke-width="1.4"/><line x1="6.4" y1="4.6" x2="9.6" y2="4.6" stroke-width="1.45"/><line x1="8" y1="4.6" x2="8" y2="11.4" stroke-width="1.55"/><line x1="6.4" y1="11.4" x2="9.6" y2="11.4" stroke-width="1.45"/>'),
+            iconSvg: menuIcon('<path d="M5.5 3H3V17H5.5M14.5 3H17V17H14.5" stroke-width="1.85"/><rect x="7.5" y="5.5" width="5" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><rect x="9" y="6.2" width="2" height="7.6" fill="currentColor" stroke="none"/><rect x="7.5" y="12.7" width="5" height="1.8" rx="0.9" fill="currentColor" stroke="none"/>', 'gray'),
             latex: '\\mathrm{identity}\\left(3\\right)',
             help: { desc: 'Genera una matriz identidad cuadrada de tamaño n × n (unos en la diagonal principal y ceros fuera).', syntaxLatex: '\\mathrm{identity}(n)', exampleLatex: '\\mathrm{identity}(2) \\to \\begin{bmatrix}1 & 0 \\\\ 0 & 1\\end{bmatrix}' }
           },
           {
             shortcut: '3', label: '3: Traspuesta',
-            iconSvg: menuIcon('<text x="6" y="12.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.2" font-weight="800" font-family="Segoe UI, Arial, sans-serif">A</text><text x="11.8" y="6.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="6.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">T</text>'),
+            iconSvg: menuIcon('<text x="7.2" y="15.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="12.6" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">A</text><text x="14.6" y="8.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.4" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">T</text>', 'gray'),
             latex: '\\mathrm{transpose}\\left(#?\\right)',
             help: { desc: 'Intercambia las filas por las columnas de una matriz dada.', syntaxLatex: '\\mathrm{transpose}(A)', exampleLatex: '\\mathrm{transpose}\\!\\left(\\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}\\right) \\to \\begin{bmatrix}1 & 3 \\\\ 2 & 4\\end{bmatrix}' }
           },
           {
             shortcut: '4', label: '4: Determinante',
-            iconSvg: menuIcon('<line x1="3" y1="2.4" x2="3" y2="13.6" stroke-width="1.5"/><line x1="13" y1="2.4" x2="13" y2="13.6" stroke-width="1.5"/><text x="8" y="11.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="9.4" font-weight="800" font-family="Segoe UI, Arial, sans-serif">A</text>'),
+            iconSvg: menuIcon('<rect x="3" y="3" width="2" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="15" y="3" width="2" height="14" rx="1" fill="currentColor" stroke="none"/><text x="10" y="14.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.8" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">A</text>', 'gray'),
             latex: '\\mathrm{det}\\left(#?\\right)',
             help: { desc: 'Calcula el determinante de una matriz cuadrada.', syntaxLatex: '\\mathrm{det}(A)', exampleLatex: '\\mathrm{det}\\!\\left(\\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}\\right) \\to -2' }
           },
           {
             shortcut: '5', label: '5: Forma escalonada',
-            iconSvg: menuIcon('<path d="M4.2 2.4H2.2v11.2h2M11.8 2.4h2v11.2h-2" stroke-width="1.35"/><polygon points="4.4,3.4 11.6,3.4 11.6,12.6" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<path d="M5.5 3H3V17H5.5M14.5 3H17V17H14.5" stroke-width="1.85"/><polygon points="6.2,4.5 14,4.5 14,15.5" fill="currentColor" stroke="none"/>', 'dark'),
             latex: '\\mathrm{ref}\\left(#?\\right)',
             help: { desc: 'Reduce una matriz a su forma escalonada por filas mediante eliminación gaussiana.', syntaxLatex: '\\mathrm{ref}(A)', exampleLatex: '\\mathrm{ref}\\!\\left(\\begin{bmatrix}1 & 2 \\\\ 2 & 5\\end{bmatrix}\\right) \\to \\begin{bmatrix}1 & 2 \\\\ 0 & 1\\end{bmatrix}' }
           },
           {
             shortcut: '6', label: '6: Forma escalonada reducida',
-            iconSvg: menuIcon('<path d="M4.2 2.4H2.2v11.2h2M11.8 2.4h2v11.2h-2" stroke-width="1.35"/><line x1="4.8" y1="3.8" x2="11.2" y2="12.2" stroke-width="2.1"/>'),
+            iconSvg: menuIcon('<path d="M5.5 3H3V17H5.5M14.5 3H17V17H14.5" stroke-width="1.85"/><line x1="6.8" y1="5.4" x2="13.2" y2="14.6" stroke-width="2.2"/>', 'dark'),
             latex: '\\mathrm{rref}\\left(#?\\right)',
             help: { desc: 'Aplica Gauss-Jordan para llevar una matriz a su forma escalonada reducida (pivotes iguales a 1 y ceros arriba y abajo).', syntaxLatex: '\\mathrm{rref}(A)', exampleLatex: '\\mathrm{rref}\\!\\left(\\begin{bmatrix}1 & 2 & 5 \\\\ 0 & 1 & 2\\end{bmatrix}\\right) \\to \\begin{bmatrix}1 & 0 & 1 \\\\ 0 & 1 & 2\\end{bmatrix}' }
           },
           {
             shortcut: '7', label: '7: Autovalores',
-            iconSvg: menuIcon('<path d="M4.2 3.2c1.1 0 1.8.4 2.3 1.8l3.8 8.4c.3.6.9.7 1.5.5" stroke-width="1.65"/><line x1="7.7" y1="7.6" x2="4.2" y2="13.6" stroke-width="1.65"/>'),
+            iconSvg: menuIcon('<path d="M5.2 4c1.4 0 2.3.5 2.9 2.2l4.7 10.4c.4.8 1.1.9 1.9.6" stroke-width="2.1"/><line x1="9.6" y1="9.5" x2="5.2" y2="17" stroke-width="2.1"/>', 'gray'),
             latex: '\\mathrm{eigVl}\\left(#?\\right)',
             help: { desc: 'Calcula la lista de valores propios (autovalores λ) de una matriz cuadrada.', syntaxLatex: '\\mathrm{eigVl}(A)', exampleLatex: '\\mathrm{eigVl}\\!\\left(\\begin{bmatrix}2 & 0 \\\\ 0 & 5\\end{bmatrix}\\right) \\to [2,\\ 5]' }
           },
           {
             shortcut: '8', label: '8: Autovectores',
-            iconSvg: menuIcon('<line x1="4.4" y1="3.4" x2="11.8" y2="3.4" stroke-width="1.35"/><polyline points="9.8 1.9 12 3.4 9.8 4.9" stroke-width="1.35"/><text x="8" y="13.4" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.4" font-weight="800" font-style="italic" font-family="Georgia, serif">v</text>'),
+            iconSvg: menuIcon('<rect x="5" y="3.5" width="9" height="1.8" rx="0.9" fill="currentColor" stroke="none"/><polyline points="12.2 2.2 15.2 4.4 12.2 6.6" stroke-width="1.75"/><text x="10" y="16.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="13.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">v</text>', 'gray'),
             latex: '\\mathrm{eigVc}\\left(#?\\right)',
             help: { desc: 'Calcula los vectores propios asociados a los autovalores de una matriz cuadrada (dispuestos por columnas).', syntaxLatex: '\\mathrm{eigVc}(A)', exampleLatex: '\\mathrm{eigVc}\\!\\left(\\begin{bmatrix}2 & 0 \\\\ 0 & 5\\end{bmatrix}\\right)' }
           },
           {
             shortcut: '9', label: '9: Producto escalar',
-            iconSvg: menuIcon('<circle cx="8" cy="8" r="2.6" fill="currentColor" stroke="none"/>'),
+            iconSvg: menuIcon('<circle cx="10" cy="10" r="3.4" fill="currentColor" stroke="none"/>', 'blue'),
             latex: '\\mathrm{dotP}\\left(\\left[#?, #?\\right], \\left[#?, #?\\right]\\right)',
             help: { desc: 'Calcula el producto punto (escalar) entre dos vectores de igual longitud ingresados como listas.', syntaxLatex: '\\mathrm{dotP}([u_1,\\ u_2],\\ [v_1,\\ v_2])', exampleLatex: '\\mathrm{dotP}([1,\\ 2],\\ [3,\\ 4]) \\to 11' }
           },
           {
             shortcut: 'a', label: 'A: Producto cruz',
-            iconSvg: menuIcon('<path d="M4.4 4.4L11.6 11.6M11.6 4.4L4.4 11.6" stroke-width="2.15"/>'),
+            iconSvg: menuIcon('<path d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5" stroke-width="2.6"/>', 'blue'),
             latex: '\\mathrm{crossP}\\left(\\left[#?, #?, #?\\right], \\left[#?, #?, #?\\right]\\right)',
             help: { desc: 'Calcula el producto vectorial (cruz) entre dos vectores tridimensionales, devolviendo un vector perpendicular a ambos.', syntaxLatex: '\\mathrm{crossP}([u_1,\\ u_2,\\ u_3],\\ [v_1,\\ v_2,\\ v_3])', exampleLatex: '\\mathrm{crossP}([1,\\ 0,\\ 0],\\ [0,\\ 1,\\ 0]) \\to [0,\\ 0,\\ 1]' }
           }
@@ -4008,7 +4549,7 @@
           row.className = 'menu-row';
           row.dataset.hasSubmenu = 'true';
           row.dataset.shortcut = cat.shortcut;
-          row.innerHTML = `<span class="menu-cat-left">${cat.iconSvg || ''}<span>${cat.title}</span></span><span>▸</span>`;
+          row.innerHTML = `<span class="menu-cat-left">${cat.iconSvg || ''}<span>${cat.title}</span></span>${MENU_CHEVRON_SVG}`;
           row.addEventListener('click', (e) => {
             if (e.ctrlKey || e.metaKey || ctrlActive) {
               setCtrl(false);
@@ -4037,7 +4578,7 @@
             const leftHtml = `<span class="menu-cat-left">${item.iconSvg || ''}<span>${item.label}</span></span>`;
             if (item.hasSubmenu) {
               subRow.dataset.hasSubmenu = 'true';
-              subRow.innerHTML = `${leftHtml}<span>▸</span>`;
+              subRow.innerHTML = `${leftHtml}${MENU_CHEVRON_SVG}`;
             } else {
               subRow.innerHTML = leftHtml;
               if (item.help) {
@@ -4079,22 +4620,32 @@
     function openVarsModal() {
       openModal('Variables en Memoria', (body) => {
         if (!cachedVariables || cachedVariables.length === 0) {
-          body.innerHTML = '<div style="padding:8px; color:#64748b;">No hay variables definidas en memoria.<br/>Usa <code>:=</code> o <code>ctrl + var (sto→)</code> para almacenar valores o funciones.</div>';
+          body.innerHTML = '<div style="padding:10px; color:#6e6e73; font-size:0.78rem; line-height:1.4;">No hay variables definidas en memoria.<br/>Usa <code>:=</code> o <code>ctrl + var (sto→)</code> para almacenar valores o funciones.</div>';
           return;
         }
         const list = document.createElement('div');
         list.className = 'menu-list';
+        const varFnIcon = menuIcon('<text x="10" y="14.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="13.2" font-weight="700" font-style="italic" font-family="Georgia, Times New Roman, serif">f</text>', 'blue');
+        const varAnsIcon = menuIcon('<text x="10" y="13.3" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.2" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Helvetica Neue, sans-serif">Ans</text>', 'dark');
+        const varScalarIcon = menuIcon('<path d="M5.8 6.4C7 5.6 8 6 8.7 7.3L11.3 12.7C12 14 13 14.4 14.2 13.6" stroke-width="2"/><path d="M14 6L6 14" stroke-width="2"/>', 'gray');
         cachedVariables.forEach(({ name, value }) => {
           const row = document.createElement('div');
           row.className = 'menu-row';
           const left = document.createElement('span');
-          const nameStrong = document.createElement('strong');
-          nameStrong.textContent = name;
+          left.className = 'menu-cat-left';
+          const badgeHtml = name === 'Ans' ? varAnsIcon : (name.includes('(') ? varFnIcon : varScalarIcon);
+          const badgeWrap = document.createElement('span');
+          badgeWrap.innerHTML = badgeHtml;
+          const textWrap = document.createElement('span');
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = name;
           const valSmall = document.createElement('small');
           valSmall.textContent = value;
-          left.appendChild(nameStrong);
-          left.appendChild(document.createTextNode(' = '));
-          left.appendChild(valSmall);
+          textWrap.appendChild(nameSpan);
+          textWrap.appendChild(document.createTextNode(' = '));
+          textWrap.appendChild(valSmall);
+          left.appendChild(badgeWrap.firstElementChild);
+          left.appendChild(textWrap);
           row.addEventListener('click', () => {
             closeModal();
             if (name.includes('(')) {
@@ -4108,8 +4659,8 @@
 
           if (name !== 'Ans') {
             const delBtn = document.createElement('button');
-            delBtn.className = 'approx-chip';
-            delBtn.style.color = '#dc2626';
+            delBtn.type = 'button';
+            delBtn.className = 'ios-del-pill';
             delBtn.textContent = 'DelVar';
             delBtn.onclick = (e) => {
               e.stopPropagation();
@@ -4136,17 +4687,42 @@
         const list = document.createElement('div');
         list.className = 'menu-list';
         const actions = [
-          { shortcut: '1', label: '1: Evaluar Aproximado (≈)', run: () => evaluateCurrentInput(true) },
-          { shortcut: '2', label: '2: Almacenar resultado (Ans →)', run: () => insertLatex('\\mathrm{Ans}\\to #?') },
-          { shortcut: '3', label: '3: Cambiar Modo Angular (' + (angleMode === 'RAD' ? 'a DEG' : 'a RAD') + ')', run: toggleAngleMode },
-          { shortcut: '4', label: '4: Limpiar línea de entrada', run: () => { mf.setValue(''); mf.focus(); } },
-          { shortcut: '5', label: '5: Limpiar Historial y Variables (Reset CAS)', run: () => casWorker?.postMessage({ id: ++reqCounter, type: 'RESET_NAMESPACE' }) }
+          {
+            shortcut: '1',
+            label: '1: Evaluar Aproximado (≈)',
+            iconSvg: menuIcon('<path d="M3.2 7.6C5.4 5.4 7.8 5.4 10 7.6S14.6 9.8 16.8 7.6" stroke-width="2.1"/><path d="M3.2 12.6C5.4 10.4 7.8 10.4 10 12.6S14.6 14.8 16.8 12.6" stroke-width="2.1"/>', 'blue'),
+            run: () => evaluateCurrentInput(true)
+          },
+          {
+            shortcut: '2',
+            label: '2: Almacenar resultado (Ans →)',
+            iconSvg: menuIcon('<rect x="3" y="9" width="12.5" height="2" rx="1" fill="currentColor" stroke="none"/><polyline points="11.5 5.2 16.5 10 11.5 14.8" stroke-width="2.1"/>', 'gray'),
+            run: () => insertLatex('\\mathrm{Ans}\\to #?')
+          },
+          {
+            shortcut: '3',
+            label: '3: Cambiar Modo Angular (' + (angleMode === 'RAD' ? 'a DEG' : 'a RAD') + ')',
+            iconSvg: menuIcon('<path d="M16.5 15.5H4L14 4.8" stroke-width="2"/><path d="M9.6 15.5A5.8 5.8 0 0 0 8 11.3" stroke-width="1.75"/>', 'gray'),
+            run: toggleAngleMode
+          },
+          {
+            shortcut: '4',
+            label: '4: Limpiar línea de entrada',
+            iconSvg: menuIcon('<path d="M8 4.5h8.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H8L2.5 10L8 4.5Z" stroke-width="1.75"/><path d="M10.5 7.8l4.4 4.4M14.9 7.8L10.5 12.2" stroke-width="1.8"/>', 'gray'),
+            run: () => { mf.setValue(''); mf.focus(); }
+          },
+          {
+            shortcut: '5',
+            label: '5: Limpiar Historial y Variables (Reset CAS)',
+            iconSvg: menuIcon('<path d="M4 9.5A6 6 0 1 1 5.8 14.3" stroke-width="2"/><polyline points="2.2 6.6 3.9 9.8 7.2 8.6" stroke-width="2"/><circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/>', 'dark'),
+            run: () => casWorker?.postMessage({ id: ++reqCounter, type: 'RESET_NAMESPACE' })
+          }
         ];
         actions.forEach((act) => {
           const row = document.createElement('div');
           row.className = 'menu-row';
           row.dataset.shortcut = act.shortcut;
-          row.textContent = act.label;
+          row.innerHTML = `<span class="menu-cat-left">${act.iconSvg}<span>${act.label}</span></span>`;
           row.onclick = () => {
             closeModal();
             act.run();
@@ -5210,7 +5786,10 @@
           return;
 
         case 'comma':
-          if (modalNav.isOpen) return;
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction(',');
+            return;
+          }
           insertLatex(', ');
           return;
 
@@ -5231,7 +5810,10 @@
           return;
 
         case 'space':
-          if (modalNav.isOpen) return;
+          if (modalNav.isOpen) {
+            if (typeof modalNav.onKeyAction === 'function') modalNav.onKeyAction(' ');
+            return;
+          }
           insertLatex('\\ ');
           return;
       }
@@ -5376,9 +5958,9 @@
           if (e.key === 'ArrowRight') { e.preventDefault(); moveModalFocus('right'); return; }
           if (e.key === 'ArrowLeft') { e.preventDefault(); moveModalFocus('left'); return; }
           if (e.key === 'Escape') { e.preventDefault(); handleHardwareKey('esc'); return; }
-          if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[0-9a-zA-Z.,\-+*/^()]$/.test(e.key)) {
+          if (!e.ctrlKey && !e.metaKey && !e.altKey && (/^[0-9a-zA-Z.,_\-+*/^()]$/.test(e.key) || e.key === ' ')) {
             e.preventDefault();
-            modalNav.onKeyAction(e.key === ',' ? '.' : e.key);
+            modalNav.onKeyAction(e.key === ',' && !modalNav.preserveComma ? '.' : e.key);
             return;
           }
           blockTypingKey();
