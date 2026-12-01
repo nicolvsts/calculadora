@@ -8,7 +8,7 @@ let lastAns = '0';
 let lastAnsLatex = '0';
 let currentAngleMode = 'RAD';
 const userVariables = new Map();
-const WORKER_VERSION = 'v2.8';
+const WORKER_VERSION = 'v2.9';
 
 self.postMessage({
   type: 'WORKER_INIT',
@@ -603,16 +603,28 @@ function latexToGiac(rawLatex) {
     .replace(/\\cot/g, 'cot')
     .replace(/\\ln/g, 'ln');
 
-  // Logaritmo con base: \log_{b}(x) o \log_{b} x
+  // Logaritmo con base y/o exponente: \log_{b}(x), \log_{b}^{p}(x), \log^{p}_{b}(x), \log^{p}(x), \log_{b} x
   while (s.includes('\\log')) {
     const idx = s.indexOf('\\log');
     let cur = skipSpaces(s, idx + 4);
     let baseStr = '10';
-    if (s[cur] === '_') {
-      const b = extractTexArg(s, cur + 1);
-      if (b) {
-        baseStr = latexToGiac(b.content);
-        cur = b.endIdx;
+    let expStr = null;
+    for (let pass = 0; pass < 2; pass++) {
+      cur = skipSpaces(s, cur);
+      if (s[cur] === '_') {
+        const b = extractTexArg(s, cur + 1);
+        if (b) {
+          baseStr = latexToGiac(b.content);
+          cur = b.endIdx;
+        }
+      } else if (s[cur] === '^') {
+        const e = extractTexArg(s, cur + 1);
+        if (e) {
+          expStr = latexToGiac(e.content);
+          cur = e.endIdx;
+        }
+      } else {
+        break;
       }
     }
     cur = skipSpaces(s, cur);
@@ -630,7 +642,9 @@ function latexToGiac(rawLatex) {
         cur = a.endIdx;
       }
     }
-    s = s.slice(0, idx) + `log(${argStr}, ${baseStr})` + s.slice(cur);
+    const logCall = `log(${argStr}, ${baseStr})`;
+    const replacement = expStr !== null ? `((${logCall})^(${expStr}))` : logCall;
+    s = s.slice(0, idx) + replacement + s.slice(cur);
   }
 
   // Extractor de cuerpo para \sum, \prod y \lim: respeta términos con exponente tras (...) (ej. (1+3/x)^x) y delimitadores de nivel 0 (',', ']', ')')
@@ -1454,8 +1468,7 @@ function buildSolveGiacExpr(solverFn, args) {
 function expandTIFunctions(input) {
   let s = input;
 
-  // 1. Menú Número
-  s = replaceFunctionCalls(s, 'surd', (a) => `((${a[0]})^(1/(${a[1]})))`);
+  // 1. Menú Número (surd(x, n) es nativo en Giac para raíces reales impares, p. ej. surd(-8, 3) = -2)
   s = replaceFunctionCalls(s, 'approx', (a) => `evalf(${a.join(', ')})`);
   s = replaceFunctionCalls(s, 'propFrac', (a) => `partfrac(${a.join(', ')})`);
   s = replaceFunctionCalls(s, 'getNum', (a) => `numer(${a.join(', ')})`);
@@ -1989,20 +2002,33 @@ self.onmessage = (event) => {
       const skipSimplify = SKIP_SIMPLIFY_RE.test(giacExpr.trim());
       let rawGiacOut;
 
+      let usedNativeApproxMode = false;
       if (forceApprox) {
         // Evaluar directamente en modo numérico (evalf) sin pasar primero por evaluación exacta ni simplify()
         // En asignaciones de variable (p := expr), evaluar evalf solo sobre el lado derecho antes de guardar
         const approxTarget = assignedSymbol && assignedRhs ? assignedRhs : giacExpr;
-        rawGiacOut = caseval(`regroup(evalf(${approxTarget}))`).replace(/;$/, '').trim();
-        if (
-          !wasmAborted &&
-          (!rawGiacOut ||
-            rawGiacOut === 'undef' ||
-            rawGiacOut.startsWith('GIAC_ERROR') ||
-            rawGiacOut.toLowerCase().startsWith('error') ||
-            rawGiacOut.includes('syntax error'))
-        ) {
-          rawGiacOut = caseval(`evalf(${approxTarget})`).replace(/;$/, '').trim();
+        // Para sumatorias/productorias finitas en modo aproximado, activar approx_mode:=1 nativo de Giac
+        // evita que Giac construya árboles simbólicos gigantes de radicales antes de evalf().
+        if (/\b(?:sum|product)\s*\(/i.test(approxTarget) && !/\binfinity\b|\bintegrate\s*\(/i.test(approxTarget)) {
+          caseval('approx_mode:=1');
+          usedNativeApproxMode = true;
+        }
+        try {
+          rawGiacOut = caseval(`regroup(evalf(${approxTarget}))`).replace(/;$/, '').trim();
+          if (
+            !wasmAborted &&
+            (!rawGiacOut ||
+              rawGiacOut === 'undef' ||
+              rawGiacOut.startsWith('GIAC_ERROR') ||
+              rawGiacOut.toLowerCase().startsWith('error') ||
+              rawGiacOut.includes('syntax error'))
+          ) {
+            rawGiacOut = caseval(`evalf(${approxTarget})`).replace(/;$/, '').trim();
+          }
+        } finally {
+          if (usedNativeApproxMode && !wasmAborted) {
+            caseval('approx_mode:=0');
+          }
         }
       } else {
         rawGiacOut = caseval(giacExpr).replace(/;$/, '').trim();
@@ -2021,14 +2047,37 @@ self.onmessage = (event) => {
       const cleanInitialOut = rawGiacOut.replace(/^(?:list|matrix)\[/, '[');
       if (!forceApprox && !skipSimplify) {
         const simplifiedStep = caseval(`simplify(${cleanInitialOut})`).replace(/;$/, '').trim();
-        if (
+        const isValidSimplified =
           simplifiedStep &&
           simplifiedStep !== 'undef' &&
           !simplifiedStep.startsWith('GIAC_ERROR') &&
           !simplifiedStep.toLowerCase().startsWith('error') &&
-          !simplifiedStep.includes('syntax error')
-        ) {
+          !simplifiedStep.includes('syntax error');
+        // Evitar que simplify() en Giac aplique sustitución racional por tangente (halftan -> tan(x/2) o
+        // (1-tan(θ)^2)/(1+tan(θ)^2)) sobre expresiones limpias con sin/cos.
+        const hasTanSqPlus1 =
+          /(?:\btan\s*\([^)]*\)\s*\^\s*2\s*\+\s*(?:1|1\.0)\b|\b(?:1|1\.0)\s*\+\s*\btan\s*\([^)]*\)\s*\^\s*2)/i;
+        const introducedHalftan =
+          isValidSimplified &&
+          ((!/\btan\s*\([^)]*(?:\/2|0\.5)/i.test(cleanInitialOut) &&
+            /\btan\s*\([^)]*(?:\/2|0\.5)/i.test(simplifiedStep) &&
+            /\btan\s*\([^)]*\)\s*\^\s*2/i.test(simplifiedStep)) ||
+            (!/\btan\s*\(/i.test(cleanInitialOut) &&
+              /\btan\s*\(/i.test(simplifiedStep) &&
+              (hasTanSqPlus1.test(simplifiedStep) || simplifiedStep.length >= cleanInitialOut.length)));
+        if (isValidSimplified && !introducedHalftan) {
           rawGiacOut = simplifiedStep;
+        } else if (introducedHalftan) {
+          const regrouped = caseval(`regroup(${cleanInitialOut})`).replace(/;$/, '').trim();
+          if (
+            regrouped &&
+            regrouped !== 'undef' &&
+            !regrouped.startsWith('GIAC_ERROR') &&
+            !regrouped.toLowerCase().startsWith('error') &&
+            !regrouped.includes('syntax error')
+          ) {
+            rawGiacOut = regrouped;
+          }
         }
       }
 
