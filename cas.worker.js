@@ -8,7 +8,7 @@ let lastAns = '0';
 let lastAnsLatex = '0';
 let currentAngleMode = 'RAD';
 const userVariables = new Map();
-const WORKER_VERSION = 'v2.9';
+const WORKER_VERSION = 'v2.11';
 
 self.postMessage({
   type: 'WORKER_INIT',
@@ -41,7 +41,7 @@ self.Module = {
       self.postMessage({
         type: 'READY',
         workerVersion: WORKER_VERSION,
-        engine: 'Giac/Xcas WASM (TI-Nspire CAS Mode)',
+        engine: 'Giac/Xcas WASM (CAS Mode)',
         variables: getVariablesSnapshot()
       });
     } catch (err) {
