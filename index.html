@@ -6104,6 +6104,7 @@
               return;
             }
             const activeId = openDropdown === 'from' ? unitConverterState.fromId : unitConverterState.toId;
+            const prevScroll = dropdownEl.scrollTop;
             dropdownEl.innerHTML = '';
             cat.units.forEach((u, idx) => {
               const item = document.createElement('div');
@@ -6118,6 +6119,7 @@
               });
               dropdownEl.appendChild(item);
             });
+            dropdownEl.scrollTop = prevScroll;
             const focusedDd = dropdownEl.querySelector('.unit-dd-item.dd-focused');
             if (focusedDd) focusedDd.scrollIntoView({ block: 'nearest' });
           };
@@ -6238,19 +6240,37 @@
             }
 
             const idx = modalNav.focusIndex;
-            if ((dir === 'down' || dir === 'up') && (idx === 1 || idx === 2)) {
-              toggleDropdown(idx === 1 ? 'from' : 'to');
+            if (dir === 'down') {
+              if (idx === 0 || idx === 1 || idx === 2) {
+                modalNav.focusIndex = 3; // cualquiera de los recuadros superiores -> Invertir unidades
+                updateModalFocus();
+              } else if (idx === 3) {
+                modalNav.focusIndex = 4; // Invertir unidades -> Historial
+                updateModalFocus();
+              }
+              // En idx === 4 (Historial), flecha inferior no hace nada
+              return true;
+            }
+            if (dir === 'up') {
+              if (idx === 3) {
+                modalNav.focusIndex = 1; // Invertir unidades -> Unidad origen
+                updateModalFocus();
+              } else if (idx === 4) {
+                modalNav.focusIndex = 3; // Historial -> Invertir unidades
+                updateModalFocus();
+              }
+              // En idx === 0, 1 o 2 (fila superior), flecha superior no hace nada
               return true;
             }
             if (dir === 'right') {
-              if (idx < 4) {
+              if (idx === 0 || idx === 1) {
                 modalNav.focusIndex = idx + 1;
                 updateModalFocus();
               }
               return true;
             }
             if (dir === 'left') {
-              if (idx > 0) {
+              if (idx === 1 || idx === 2) {
                 modalNav.focusIndex = idx - 1;
                 updateModalFocus();
               }
@@ -6261,17 +6281,41 @@
           onFocusChange: () => updateUI(),
           onKeyAction: (keyStr) => {
             const idx = modalNav.focusIndex;
-            if (keyStr === 'ENTER') {
+            if (keyStr === 'CENTER') {
               if (openDropdown) {
                 pickDropdownUnit(dropdownIndex);
-                return;
+                return true;
+              }
+              if (idx === 1) {
+                toggleDropdown('from');
+                return true;
+              }
+              if (idx === 2) {
+                toggleDropdown('to');
+                return true;
               }
               if (idx === 3) {
                 swapUnits();
-                return;
+                return true;
+              }
+              if (idx === 4) {
+                commitToHistory();
+                return true;
+              }
+              // En idx === 0 (Valor), el botón central del pad no inserta en historial
+              return true;
+            }
+            if (keyStr === 'ENTER') {
+              if (openDropdown) {
+                pickDropdownUnit(dropdownIndex);
+                return true;
+              }
+              if (idx === 3) {
+                swapUnits();
+                return true;
               }
               commitToHistory();
-              return;
+              return true;
             }
             if (keyStr === ' ') {
               if (openDropdown) {
@@ -7295,7 +7339,9 @@
         case 'center-click':
           if (modalNav.isOpen) {
             if (typeof modalNav.onKeyAction === 'function') {
-              modalNav.onKeyAction('ENTER');
+              if (modalNav.onKeyAction('CENTER') !== true) {
+                modalNav.onKeyAction('ENTER');
+              }
             } else {
               activateFocusedModalItem(isCtrl);
             }
