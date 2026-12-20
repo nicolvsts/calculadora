@@ -99,6 +99,371 @@
       text-size-adjust: 100%;
     }
 
+    /* Conversor de unidades (diseño simétrico estilo iOS) */
+    .unit-sym-root {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 210px;
+      padding: 4px 1px 2px;
+      position: relative;
+      gap: 7px;
+    }
+
+    .unit-sym-top {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .unit-sym-headers {
+      display: grid;
+      grid-template-columns: 1fr 20px 1fr;
+      gap: 4px;
+      padding: 0 3px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: #8e8e93;
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
+      margin-bottom: -3px;
+    }
+
+    .unit-sym-row {
+      display: grid;
+      grid-template-columns: 1fr 20px 1fr;
+      gap: 4px;
+      align-items: center;
+      position: relative;
+    }
+
+    .unit-sym-side {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(56px, 0.88fr);
+      gap: 4px;
+      align-items: center;
+    }
+
+    .unit-sym-val {
+      height: 41px;
+      min-height: 41px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(60, 60, 67, 0.18);
+      background: #ffffff;
+      color: #000000;
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      cursor: text;
+    }
+
+    .unit-sym-val.menu-row {
+      padding: 0 8px;
+      border-radius: 10px;
+      min-height: 41px;
+      justify-content: flex-end;
+      gap: 0;
+      font-weight: 600;
+    }
+
+    .unit-sym-val.menu-row:hover,
+    .unit-sym-val.menu-row.focused-item {
+      background: #ffffff;
+      color: #000000;
+      border-color: #007aff;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.24);
+      outline: none;
+    }
+
+    .unit-sym-val .unit-placeholder {
+      color: rgba(60, 60, 67, 0.36);
+      font-weight: 500;
+      font-size: 0.82rem;
+      width: 100%;
+      text-align: left;
+    }
+
+    .unit-sym-caret {
+      display: inline-block;
+      width: 1.6px;
+      height: 16px;
+      background: #007aff;
+      margin-left: 1px;
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+
+    .unit-sym-val.is-readonly {
+      background: #e9e9ef;
+      border: 1px solid rgba(60, 60, 67, 0.12);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+      color: #007aff;
+      font-weight: 700;
+      cursor: default;
+      user-select: text;
+    }
+
+    .unit-sym-val.is-readonly.is-empty {
+      color: rgba(60, 60, 67, 0.34);
+      font-weight: 600;
+    }
+
+    .unit-sym-val.is-readonly.is-error {
+      color: #dc2626;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .unit-sym-val.is-compact {
+      font-size: 0.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    .unit-sym-val.is-tiny {
+      font-size: 0.7rem;
+      letter-spacing: -0.025em;
+    }
+
+    .unit-sym-select.menu-row {
+      height: 41px;
+      min-height: 41px;
+      padding: 0 6px 0 7px;
+      border-radius: 10px;
+      border: 1px solid rgba(60, 60, 67, 0.18);
+      background: #ffffff;
+      color: #1c1c1e;
+      font-size: 0.78rem;
+      font-weight: 600;
+      justify-content: space-between;
+      gap: 2px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      min-width: 0;
+    }
+
+    .unit-sym-select.menu-row:hover,
+    .unit-sym-select.menu-row.focused-item,
+    .unit-sym-select.menu-row.is-open {
+      background: #f0f7ff;
+      color: #007aff;
+      border-color: #007aff;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.24);
+      outline: none;
+    }
+
+    .unit-sym-select .u-sym {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .unit-sym-select .u-chev {
+      color: #8e8e93;
+      display: inline-flex;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+
+    .unit-sym-select.focused-item .u-chev,
+    .unit-sym-select.is-open .u-chev {
+      color: #007aff;
+    }
+
+    .unit-sym-select.is-open .u-chev {
+      transform: rotate(180deg);
+    }
+
+    .unit-sym-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #007aff;
+      height: 41px;
+      pointer-events: none;
+    }
+
+    .unit-swap-center-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 1px 0;
+    }
+
+    .unit-swap-pill.menu-row {
+      min-height: 26px;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 0.5px solid rgba(0, 122, 255, 0.28);
+      background: rgba(0, 122, 255, 0.1);
+      color: #007aff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      justify-content: center;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+
+    .unit-swap-pill.menu-row:hover,
+    .unit-swap-pill.menu-row.focused-item {
+      background: rgba(0, 122, 255, 0.18);
+      color: #0066d6;
+      border-color: #007aff;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.22);
+      outline: none;
+    }
+
+    .unit-formula-card {
+      background: #ffffff;
+      border: 0.5px solid rgba(60, 60, 67, 0.14);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      color: #1c1c1e;
+    }
+
+    .unit-formula-math {
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .unit-formula-math .katex {
+      font-size: 0.96em;
+    }
+
+    .unit-formula-warn {
+      position: absolute;
+      top: 4px;
+      right: 7px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.16);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .unit-formula-warn:empty {
+      display: none;
+    }
+
+    .unit-history-pill.menu-row {
+      justify-content: center;
+      background: #007aff;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      min-height: 33px;
+      height: 33px;
+    }
+
+    .unit-history-pill.menu-row:hover,
+    .unit-history-pill.menu-row.focused-item {
+      background: #0066d6;
+      color: #ffffff;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.34);
+    }
+
+    .unit-dropdown-menu {
+      position: absolute;
+      top: 63px;
+      width: 162px;
+      max-height: 148px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(60, 60, 67, 0.22);
+      border-radius: 11px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
+      padding: 4px;
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .unit-dropdown-menu.open {
+      display: flex;
+    }
+
+    .unit-dropdown-menu.align-from {
+      left: 34px;
+    }
+
+    .unit-dropdown-menu.align-to {
+      right: 1px;
+    }
+
+    .unit-dd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      color: #1c1c1e;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .unit-dd-item:hover,
+    .unit-dd-item.dd-focused {
+      background: rgba(0, 122, 255, 0.12);
+      color: #007aff;
+    }
+
+    .unit-dd-item.dd-selected {
+      font-weight: 600;
+    }
+
+    .unit-dd-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .unit-dd-sym {
+      font-weight: 700;
+      min-width: 36px;
+      color: #007aff;
+      font-size: 0.74rem;
+      flex-shrink: 0;
+    }
+
+    .unit-dd-name {
+      color: #48484a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unit-dd-item:hover .unit-dd-name,
+    .unit-dd-item.dd-focused .unit-dd-name {
+      color: #007aff;
+    }
+
     .keypad-chassis,
     .lcd-statusbar,
     .modal-header,
@@ -1496,7 +1861,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v2.11</span>
+              Scratchpad <span id="app-version" class="version-tag">v2.12</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -2067,7 +2432,7 @@
 
   <script>
     // Versión actual de la aplicación (v2.xx para mejoras incrementales)
-    const APP_VERSION = 'v2.11';
+    const APP_VERSION = 'v2.12';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -3028,7 +3393,7 @@
     };
 
     function renderHistoryItem(data) {
-      const { status, inputExpr, inputLatex, exactLatex, approxLatex, raw, approxRaw, error } = data;
+      const { status, inputExpr, inputLatex, exactLatex, approxLatex, raw, approxRaw, error, copyLatex } = data;
       const itemEl = document.createElement('div');
       itemEl.className = 'history-item';
 
@@ -3066,6 +3431,7 @@
       let showingApprox = false;
       const getOutputCopyLatex = () => {
         if (status === 'ERROR') return getInputCopyLatex();
+        if (copyLatex) return copyLatex;
         return showingApprox ? (approxLatex || approxRaw) : (exactLatex || raw);
       };
 
@@ -3074,7 +3440,7 @@
         outDiv.style.fontSize = '0.8rem';
         outDiv.textContent = error;
       } else {
-        lastCapturedLatex = exactLatex || raw;
+        lastCapturedLatex = copyLatex || exactLatex || raw;
         const renderMath = () => {
           const latex = showingApprox ? approxLatex : exactLatex;
           try {
@@ -3225,6 +3591,8 @@
       modalNav.onDigit = options.onDigit || null;
       modalNav.onKeyAction = options.onKeyAction || null;
       modalNav.onFocusChange = options.onFocusChange || null;
+      modalNav.onNav = options.onNav || null;
+      modalNav.onEscape = options.onEscape || null;
       modalNav.preserveComma = Boolean(options.preserveComma);
 
       renderFn(modalBodyEl);
@@ -3250,6 +3618,8 @@
       modalNav.onDigit = null;
       modalNav.onKeyAction = null;
       modalNav.onFocusChange = null;
+      modalNav.onNav = null;
+      modalNav.onEscape = null;
       modalNav.preserveComma = false;
       modalHelpHintEl.classList.remove('visible');
       focusEntryBar();
@@ -3271,7 +3641,10 @@
       }
     }
 
-    function moveModalFocus(dir) {
+    function moveModalFocus(dir, source = 'arrow') {
+      if (typeof modalNav.onNav === 'function' && modalNav.onNav(dir, source) === true) {
+        return;
+      }
       const len = modalNav.items.length;
       if (len === 0) return;
 
@@ -3351,6 +3724,7 @@
 
     document.getElementById('modal-close-btn').addEventListener('click', (e) => {
       e.currentTarget.blur();
+      if (typeof modalNav.onEscape === 'function' && modalNav.onEscape() === true) return;
       if (modalNav.onBack) modalNav.onBack();
       else closeModal();
     });
@@ -4899,6 +5273,12 @@
             help: { desc: 'Calcula el producto vectorial (cruz) entre dos vectores tridimensionales, devolviendo un vector perpendicular a ambos.', syntaxLatex: '\\mathrm{crossP}([u_1,\\ u_2,\\ u_3],\\ [v_1,\\ v_2,\\ v_3])', exampleLatex: '\\mathrm{crossP}([1,\\ 0,\\ 0],\\ [0,\\ 1,\\ 0]) \\to [0,\\ 0,\\ 1]' }
           }
         ]
+      },
+      {
+        shortcut: '8',
+        title: '8: Conversor de Unidades',
+        iconSvg: menuIcon('<path d="M4.2 7.2h11.2M12.6 4.4l3 2.8-3 2.8" stroke-width="1.85"/><path d="M15.8 12.8H4.6M7.4 10l-3 2.8 3 2.8" stroke-width="1.85"/>', 'blue'),
+        openCustomSubmenu: () => openUnitConverterCategoriesModal()
       }
     ];
 
@@ -4917,7 +5297,11 @@
               setCtrl(false);
               return;
             }
-            openCategorySubmenu(catIdx);
+            if (typeof cat.openCustomSubmenu === 'function') {
+              cat.openCustomSubmenu();
+            } else {
+              openCategorySubmenu(catIdx);
+            }
           });
           list.appendChild(row);
         });
@@ -5043,7 +5427,899 @@
       }, { mode: 'list' });
     }
 
-    // 9. Menú Contextual (ctrl + menu) y Selector de Estilo de Carcasa
+    // 9. Menú Contextual (ctrl + menu), Selector de Estilo de Carcasa y Conversor de Unidades
+    const UNIT_CONVERTER_CATEGORIES = [
+      {
+        id: 'length',
+        shortcut: '1',
+        name: 'Longitud',
+        preview: 'm, km, in, mi',
+        baseUnit: 'm',
+        defaultFrom: 'km',
+        defaultTo: 'mi',
+        iconSvg: menuIcon('<rect x="2.8" y="6.8" width="14.4" height="6.4" rx="1.6" stroke-width="1.75"/><line x1="6.4" y1="6.8" x2="6.4" y2="10.2" stroke-width="1.5"/><line x1="10" y1="6.8" x2="10" y2="11.2" stroke-width="1.5"/><line x1="13.6" y1="6.8" x2="13.6" y2="10.2" stroke-width="1.5"/>', 'blue'),
+        units: [
+          { id: 'mm', symbol: 'mm', label: 'Milímetro', factor: 0.001 },
+          { id: 'cm', symbol: 'cm', label: 'Centímetro', factor: 0.01 },
+          { id: 'm', symbol: 'm', label: 'Metro', factor: 1 },
+          { id: 'km', symbol: 'km', label: 'Kilómetro', factor: 1000 },
+          { id: 'in', symbol: 'in', label: 'Pulgada', factor: 0.0254 },
+          { id: 'ft', symbol: 'ft', label: 'Pie', factor: 0.3048 },
+          { id: 'yd', symbol: 'yd', label: 'Yarda', factor: 0.9144 },
+          { id: 'mi', symbol: 'mi', label: 'Milla', factor: 1609.344 },
+          { id: 'nmi', symbol: 'nmi', label: 'Milla náutica', factor: 1852 }
+        ]
+      },
+      {
+        id: 'mass',
+        shortcut: '2',
+        name: 'Masa',
+        preview: 'g, kg, oz, lb',
+        baseUnit: 'kg',
+        defaultFrom: 'kg',
+        defaultTo: 'lb',
+        iconSvg: menuIcon('<path d="M5.2 15.8L6.6 7.8a1.4 1.4 0 0 1 1.4-1.2h4a1.4 1.4 0 0 1 1.4 1.2l1.4 8a1.2 1.2 0 0 1-1.2 1.4H6.4a1.2 1.2 0 0 1-1.2-1.4Z" stroke-width="1.75"/><path d="M8 6.6a2 2 0 1 1 4 0" stroke-width="1.75"/>', 'gray'),
+        units: [
+          { id: 'mg', symbol: 'mg', label: 'Miligramo', factor: 1e-6 },
+          { id: 'g', symbol: 'g', label: 'Gramo', factor: 0.001 },
+          { id: 'kg', symbol: 'kg', label: 'Kilogramo', factor: 1 },
+          { id: 't', symbol: 't', label: 'Tonelada', factor: 1000 },
+          { id: 'oz', symbol: 'oz', label: 'Onza', factor: 0.028349523125 },
+          { id: 'lb', symbol: 'lb', label: 'Libra', factor: 0.45359237 },
+          { id: 'st', symbol: 'st', label: 'Stone', factor: 6.35029318 }
+        ]
+      },
+      {
+        id: 'temperature',
+        shortcut: '3',
+        name: 'Temperatura',
+        preview: '°C, °F, K, °R',
+        defaultFrom: 'C',
+        defaultTo: 'F',
+        nonLinear: true,
+        iconSvg: menuIcon('<path d="M10 3.2a2 2 0 0 1 2 2v6.1a3.4 3.4 0 1 1-4 0V5.2a2 2 0 0 1 2-2Z" stroke-width="1.7"/><circle cx="10" cy="13.8" r="1.5" fill="currentColor" stroke="none"/><line x1="10" y1="8.4" x2="10" y2="12.6" stroke-width="1.6"/>', 'blue'),
+        units: [
+          { id: 'C', symbol: '°C', label: 'Celsius', toBase: (v) => v, fromBase: (c) => c },
+          { id: 'F', symbol: '°F', label: 'Fahrenheit', toBase: (v) => (v - 32) * 5 / 9, fromBase: (c) => c * 9 / 5 + 32 },
+          { id: 'K', symbol: 'K', label: 'Kelvin', toBase: (v) => v - 273.15, fromBase: (c) => c + 273.15 },
+          { id: 'R', symbol: '°R', label: 'Rankine', toBase: (v) => (v - 491.67) * 5 / 9, fromBase: (c) => (c + 273.15) * 9 / 5 }
+        ]
+      },
+      {
+        id: 'time',
+        shortcut: '4',
+        name: 'Tiempo',
+        preview: 's, min, h, d',
+        baseUnit: 's',
+        defaultFrom: 'h',
+        defaultTo: 's',
+        iconSvg: menuIcon('<circle cx="10" cy="10" r="6.8" stroke-width="1.75"/><polyline points="10 6.2 10 10.2 12.8 11.8" stroke-width="1.8"/>', 'gray'),
+        units: [
+          { id: 'ms', symbol: 'ms', label: 'Milisegundo', factor: 0.001 },
+          { id: 's', symbol: 's', label: 'Segundo', factor: 1 },
+          { id: 'min', symbol: 'min', label: 'Minuto', factor: 60 },
+          { id: 'h', symbol: 'h', label: 'Hora', factor: 3600 },
+          { id: 'd', symbol: 'd', label: 'Día', factor: 86400 },
+          { id: 'sem', symbol: 'sem', label: 'Semana', factor: 604800 }
+        ]
+      },
+      {
+        id: 'speed',
+        shortcut: '5',
+        name: 'Velocidad',
+        preview: 'm/s, km/h, mph',
+        baseUnit: 'm/s',
+        defaultFrom: 'kmh',
+        defaultTo: 'ms',
+        iconSvg: menuIcon('<path d="M4.2 13.6a6.4 6.4 0 1 1 11.6 0" stroke-width="1.8"/><line x1="10" y1="12.2" x2="13.8" y2="8.4" stroke-width="1.9"/><circle cx="10" cy="12.6" r="1.3" fill="currentColor" stroke="none"/>', 'blue'),
+        units: [
+          { id: 'ms', symbol: 'm/s', label: 'Metros/seg', factor: 1 },
+          { id: 'kmh', symbol: 'km/h', label: 'Kilómetros/h', factor: 1 / 3.6 },
+          { id: 'mph', symbol: 'mph', label: 'Millas/h', factor: 0.44704 },
+          { id: 'kn', symbol: 'kn', label: 'Nudo', factor: 1852 / 3600 },
+          { id: 'fts', symbol: 'ft/s', label: 'Pies/seg', factor: 0.3048 }
+        ]
+      },
+      {
+        id: 'area',
+        shortcut: '6',
+        name: 'Área',
+        preview: 'm², ha, ft², acre',
+        baseUnit: 'm²',
+        defaultFrom: 'm2',
+        defaultTo: 'ft2',
+        iconSvg: menuIcon('<rect x="3.5" y="4.5" width="13" height="11" rx="1.6" stroke-width="1.75"/><line x1="10" y1="4.5" x2="10" y2="15.5" stroke-width="1.2" stroke-opacity="0.65"/><line x1="3.5" y1="10" x2="16.5" y2="10" stroke-width="1.2" stroke-opacity="0.65"/>', 'gray'),
+        units: [
+          { id: 'mm2', symbol: 'mm²', label: 'mm cuadrado', factor: 1e-6 },
+          { id: 'cm2', symbol: 'cm²', label: 'cm cuadrado', factor: 1e-4 },
+          { id: 'm2', symbol: 'm²', label: 'Metro cuadrado', factor: 1 },
+          { id: 'ha', symbol: 'ha', label: 'Hectárea', factor: 10000 },
+          { id: 'km2', symbol: 'km²', label: 'km cuadrado', factor: 1e6 },
+          { id: 'in2', symbol: 'in²', label: 'Pulg. cuadrada', factor: 0.00064516 },
+          { id: 'ft2', symbol: 'ft²', label: 'Pie cuadrado', factor: 0.09290304 },
+          { id: 'acre', symbol: 'acre', label: 'Acre', factor: 4046.8564224 },
+          { id: 'mi2', symbol: 'mi²', label: 'Milla cuadrada', factor: 2589988.110336 }
+        ]
+      },
+      {
+        id: 'volume',
+        shortcut: '7',
+        name: 'Volumen',
+        preview: 'mL, L, m³, gal',
+        baseUnit: 'L',
+        defaultFrom: 'L',
+        defaultTo: 'gal',
+        iconSvg: menuIcon('<path d="M6.2 3.8h7.6M7.6 3.8v4.2l-3.2 5.6a2 2 0 0 0 1.7 3h7.8a2 2 0 0 0 1.7-3L12.4 8V3.8" stroke-width="1.75"/><line x1="6.4" y1="12.2" x2="13.6" y2="12.2" stroke-width="1.4" stroke-opacity="0.7"/>', 'blue'),
+        units: [
+          { id: 'mL', symbol: 'mL', label: 'Mililitro', factor: 0.001 },
+          { id: 'cm3', symbol: 'cm³', label: 'cm cúbico', factor: 0.001 },
+          { id: 'L', symbol: 'L', label: 'Litro', factor: 1 },
+          { id: 'm3', symbol: 'm³', label: 'Metro cúbico', factor: 1000 },
+          { id: 'tsp', symbol: 'tsp', label: 'Cucharadita', factor: 0.00492892159375 },
+          { id: 'tbsp', symbol: 'tbsp', label: 'Cucharada', factor: 0.01478676478125 },
+          { id: 'floz', symbol: 'fl oz', label: 'Onza líquida', factor: 0.0295735295625 },
+          { id: 'cup', symbol: 'cup', label: 'Taza (US)', factor: 0.2365882365 },
+          { id: 'pt', symbol: 'pt', label: 'Pinta (US)', factor: 0.473176473 },
+          { id: 'gal', symbol: 'gal', label: 'Galón (US)', factor: 3.785411784 }
+        ]
+      },
+      {
+        id: 'pressure',
+        shortcut: '8',
+        name: 'Presión',
+        preview: 'Pa, bar, atm, psi',
+        baseUnit: 'Pa',
+        defaultFrom: 'atm',
+        defaultTo: 'kPa',
+        iconSvg: menuIcon('<circle cx="10" cy="10" r="6.6" stroke-width="1.75"/><path d="M10 10L13.2 6.8" stroke-width="1.9"/><circle cx="10" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M6.4 13.4h7.2" stroke-width="1.3" stroke-opacity="0.6"/>', 'dark'),
+        units: [
+          { id: 'Pa', symbol: 'Pa', label: 'Pascal', factor: 1 },
+          { id: 'kPa', symbol: 'kPa', label: 'Kilopascal', factor: 1000 },
+          { id: 'MPa', symbol: 'MPa', label: 'Megapascal', factor: 1e6 },
+          { id: 'mbar', symbol: 'mbar', label: 'Milibar', factor: 100 },
+          { id: 'bar', symbol: 'bar', label: 'Bar', factor: 1e5 },
+          { id: 'atm', symbol: 'atm', label: 'Atmósfera', factor: 101325 },
+          { id: 'psi', symbol: 'psi', label: 'PSI', factor: 6894.757293168361 },
+          { id: 'mmHg', symbol: 'mmHg', label: 'Torr / mmHg', factor: 101325 / 760 }
+        ]
+      },
+      {
+        id: 'energy',
+        shortcut: '9',
+        name: 'Energía',
+        preview: 'J, kcal, kWh, eV',
+        baseUnit: 'J',
+        defaultFrom: 'kcal',
+        defaultTo: 'kJ',
+        iconSvg: menuIcon('<path d="M11.6 2.6L4.8 11h4.8l-1.2 6.4L15.2 9h-4.8l1.2-6.4Z" fill="currentColor" stroke="none"/>', 'blue'),
+        units: [
+          { id: 'J', symbol: 'J', label: 'Julio', factor: 1 },
+          { id: 'kJ', symbol: 'kJ', label: 'Kilojulio', factor: 1000 },
+          { id: 'MJ', symbol: 'MJ', label: 'Megajulio', factor: 1e6 },
+          { id: 'cal', symbol: 'cal', label: 'Caloría', factor: 4.184 },
+          { id: 'kcal', symbol: 'kcal', label: 'Kilocaloría', factor: 4184 },
+          { id: 'Wh', symbol: 'Wh', label: 'Vatio-hora', factor: 3600 },
+          { id: 'kWh', symbol: 'kWh', label: 'Kilovatio-hora', factor: 3600000 },
+          { id: 'eV', symbol: 'eV', label: 'Electronvoltio', factor: 1.602176634e-19 },
+          { id: 'BTU', symbol: 'BTU', label: 'BTU', factor: 1055.05585262 }
+        ]
+      },
+      {
+        id: 'power',
+        shortcut: 'a',
+        name: 'Potencia',
+        preview: 'W, kW, hp, CV',
+        baseUnit: 'W',
+        defaultFrom: 'hp',
+        defaultTo: 'kW',
+        iconSvg: menuIcon('<circle cx="10" cy="10" r="6.6" stroke-width="1.65"/><path d="M10.6 5.4L7.2 10.6h2.8L9.4 14.6l3.4-5.2H10l.6-4Z" fill="currentColor" stroke="none"/>', 'gray'),
+        units: [
+          { id: 'W', symbol: 'W', label: 'Vatio', factor: 1 },
+          { id: 'kW', symbol: 'kW', label: 'Kilovatio', factor: 1000 },
+          { id: 'MW', symbol: 'MW', label: 'Megavatio', factor: 1e6 },
+          { id: 'hp', symbol: 'hp', label: 'Caballo (mec.)', factor: 745.6998715822702 },
+          { id: 'CV', symbol: 'CV', label: 'Caballo vapor', factor: 735.49875 },
+          { id: 'BTUh', symbol: 'BTU/h', label: 'BTU/hora', factor: 1055.05585262 / 3600 }
+        ]
+      },
+      {
+        id: 'data',
+        shortcut: 'b',
+        name: 'Datos',
+        preview: 'B, MB, GB, GiB',
+        baseUnit: 'B',
+        defaultFrom: 'GB',
+        defaultTo: 'GiB',
+        iconSvg: menuIcon('<rect x="4" y="4" width="12" height="5" rx="1.5" stroke-width="1.65"/><rect x="4" y="11" width="12" height="5" rx="1.5" stroke-width="1.65"/><circle cx="7" cy="6.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="7" cy="13.5" r="0.9" fill="currentColor" stroke="none"/>', 'dark'),
+        units: [
+          { id: 'bit', symbol: 'bit', label: 'Bit', factor: 0.125 },
+          { id: 'B', symbol: 'B', label: 'Byte', factor: 1 },
+          { id: 'KB', symbol: 'KB', label: 'Kilobyte (10³)', factor: 1000 },
+          { id: 'MB', symbol: 'MB', label: 'Megabyte (10⁶)', factor: 1e6 },
+          { id: 'GB', symbol: 'GB', label: 'Gigabyte (10⁹)', factor: 1e9 },
+          { id: 'TB', symbol: 'TB', label: 'Terabyte (10¹²)', factor: 1e12 },
+          { id: 'KiB', symbol: 'KiB', label: 'Kibibyte (2¹⁰)', factor: 1024 },
+          { id: 'MiB', symbol: 'MiB', label: 'Mebibyte (2²⁰)', factor: 1048576 },
+          { id: 'GiB', symbol: 'GiB', label: 'Gibibyte (2³⁰)', factor: 1073741824 },
+          { id: 'TiB', symbol: 'TiB', label: 'Tebibyte (2⁴⁰)', factor: 1099511627776 }
+        ]
+      },
+      {
+        id: 'angle',
+        shortcut: 'c',
+        name: 'Ángulo',
+        preview: '°, rad, grad, rev',
+        baseUnit: 'rad',
+        defaultFrom: 'deg',
+        defaultTo: 'rad',
+        iconSvg: menuIcon('<path d="M16.5 15.5H4L14 4.8" stroke-width="1.9"/><path d="M9.6 15.5A5.8 5.8 0 0 0 8 11.3" stroke-width="1.7"/>', 'gray'),
+        units: [
+          { id: 'deg', symbol: '°', label: 'Grados', factor: Math.PI / 180 },
+          { id: 'rad', symbol: 'rad', label: 'Radianes', factor: 1 },
+          { id: 'grad', symbol: 'grad', label: 'Gradianes', factor: Math.PI / 200 },
+          { id: 'rev', symbol: 'rev', label: 'Vuelta', factor: 2 * Math.PI }
+        ]
+      },
+      {
+        id: 'fuel',
+        shortcut: 'd',
+        name: 'Consumo',
+        preview: 'L/100km, km/L, mpg',
+        defaultFrom: 'L100',
+        defaultTo: 'mpgUS',
+        nonLinear: true,
+        requirePositive: true,
+        iconSvg: menuIcon('<path d="M5 16.5V5.2a1.4 1.4 0 0 1 1.4-1.4h4.8a1.4 1.4 0 0 1 1.4 1.4v11.3" stroke-width="1.75"/><line x1="4" y1="16.5" x2="13.6" y2="16.5" stroke-width="1.75"/><rect x="6.8" y="5.8" width="4" height="3.2" rx="0.6" stroke-width="1.3"/><path d="M12.6 7.4h1.6a1.4 1.4 0 0 1 1.4 1.4v4.4a1.2 1.2 0 1 0 2.4 0V8.2l-2-2.2" stroke-width="1.5"/>', 'blue'),
+        units: [
+          { id: 'L100', symbol: 'L/100 km', label: 'L/100 km', toBase: (v) => v, fromBase: (b) => b },
+          { id: 'kmL', symbol: 'km/L', label: 'km por litro', toBase: (v) => 100 / v, fromBase: (b) => 100 / b },
+          { id: 'mpgUS', symbol: 'mpg (US)', label: 'Millas/gal US', toBase: (v) => 235.21458333333334 / v, fromBase: (b) => 235.21458333333334 / b },
+          { id: 'mpgUK', symbol: 'mpg (UK)', label: 'Millas/gal UK', toBase: (v) => 282.48093633182215 / v, fromBase: (b) => 282.48093633182215 / b }
+        ]
+      }
+    ];
+
+    const unitConverterState = {
+      catIdx: 0,
+      fromId: UNIT_CONVERTER_CATEGORIES[0].defaultFrom,
+      toId: UNIT_CONVERTER_CATEGORIES[0].defaultTo,
+      rawValue: '1'
+    };
+
+    function parseUnitInput(raw) {
+      const s = String(raw || '').trim().replace(/,/g, '.').replace(/−/g, '-');
+      if (!s) return { ok: false, reason: 'empty' };
+      const parseAtom = (part) => {
+        const p = part.trim();
+        if (p === 'π' || p.toLowerCase() === 'pi') return Math.PI;
+        if (p === '-π' || p.toLowerCase() === '-pi') return -Math.PI;
+        if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(p)) {
+          const n = Number(p);
+          return Number.isFinite(n) ? n : NaN;
+        }
+        return NaN;
+      };
+      if (s.includes('/')) {
+        const parts = s.split('/');
+        if (parts.length !== 2) return { ok: false, reason: 'invalid' };
+        const a = parseAtom(parts[0]);
+        const b = parseAtom(parts[1]);
+        if (!Number.isFinite(a) || !Number.isFinite(b) || b === 0) {
+          return { ok: false, reason: b === 0 ? 'div0' : 'invalid' };
+        }
+        return { ok: true, value: a / b };
+      }
+      const n = parseAtom(s);
+      if (!Number.isFinite(n)) return { ok: false, reason: 'invalid' };
+      return { ok: true, value: n };
+    }
+
+    function formatUnitNumber(num) {
+      if (!Number.isFinite(num)) return '—';
+      if (num === 0 || Object.is(num, -0)) return '0';
+      const abs = Math.abs(num);
+      if (abs >= 1e10 || abs < 1e-5) {
+        return num.toExponential(6).replace(/\.?0+e/, 'e').replace('e+', '×10^').replace('e', '×10^');
+      }
+      const rounded = Number(num.toPrecision(10));
+      const str = rounded.toString();
+      if (str.includes('e') || str.includes('E')) {
+        return rounded.toExponential(6).replace(/\.?0+e/, 'e').replace('e+', '×10^').replace('e', '×10^');
+      }
+      return str;
+    }
+
+    function formatUnitLatexNum(num) {
+      if (!Number.isFinite(num)) return '0';
+      if (num === 0 || Object.is(num, -0)) return '0';
+      const abs = Math.abs(num);
+      if (abs >= 1e10 || abs < 1e-5) {
+        const exp = num.toExponential(6).replace(/\.?0+e/, 'e');
+        const [mant, pow] = exp.split('e');
+        return `${mant}\\cdot 10^{${Number(pow)}}`;
+      }
+      const rounded = Number(num.toPrecision(10));
+      const str = rounded.toString();
+      if (str.includes('e') || str.includes('E')) {
+        const exp = rounded.toExponential(6).replace(/\.?0+e/, 'e');
+        const [mant, pow] = exp.split('e');
+        return `${mant}\\cdot 10^{${Number(pow)}}`;
+      }
+      return str;
+    }
+
+    function formatUnitInputArg(raw, numericVal) {
+      const s = String(raw || '').trim().replace(/,/g, '.').replace(/−/g, '-');
+      const latexAtom = (p) => p.replace(/π/g, '\\pi ');
+      if (s.includes('/')) {
+        const [a, b] = s.split('/');
+        return `\\left(\\frac{${latexAtom(a.trim())}}{${latexAtom(b.trim())}}\\right)`;
+      }
+      if (numericVal < 0) return `\\left(${latexAtom(s)}\\right)`;
+      return latexAtom(s);
+    }
+
+    function convertUnitValue(cat, fromId, toId, numVal) {
+      const from = cat.units.find((u) => u.id === fromId) || cat.units[0];
+      const to = cat.units.find((u) => u.id === toId) || cat.units[0];
+      if (cat.requirePositive && numVal <= 0) {
+        return { ok: false, error: 'Valor debe ser > 0', from, to };
+      }
+      if (from.id === to.id) {
+        return { ok: true, value: numVal, from, to, warn: null };
+      }
+      let result;
+      let warn = null;
+      if (cat.id === 'temperature') {
+        const celsius = from.toBase(numVal);
+        if (celsius < -273.15 - 1e-9) warn = '< 0 K';
+        result = to.fromBase(celsius);
+      } else if (cat.nonLinear) {
+        const base = from.toBase(numVal);
+        result = to.fromBase(base);
+      } else {
+        result = (numVal * from.factor) / to.factor;
+      }
+      return { ok: true, value: result, from, to, warn };
+    }
+
+    function formatUnitFormulaLatexNum(num) {
+      if (!Number.isFinite(num)) return '0';
+      if (num === 0 || Object.is(num, -0)) return '0';
+      const abs = Math.abs(num);
+      if (abs >= 1e9 || abs < 1e-5) {
+        const exp = num.toExponential(5).replace(/\.?0+e/, 'e');
+        const [mant, pow] = exp.split('e');
+        return `${mant}\\cdot 10^{${Number(pow)}}`;
+      }
+      const rounded = Number(num.toPrecision(7));
+      const str = rounded.toString();
+      if (str.includes('e') || str.includes('E')) {
+        const exp = rounded.toExponential(5).replace(/\.?0+e/, 'e');
+        const [mant, pow] = exp.split('e');
+        return `${mant}\\cdot 10^{${Number(pow)}}`;
+      }
+      return str;
+    }
+
+    function buildUnitGeneralFormulaLatex(cat, from, to) {
+      if (from.id === to.id) {
+        return 'y = x';
+      }
+      if (cat.id === 'temperature') {
+        const tempFormulas = {
+          'C->F': '^{\\circ}\\mathrm{F} = \\dfrac{9}{5}\\cdot {}^{\\circ}\\mathrm{C} + 32',
+          'F->C': '^{\\circ}\\mathrm{C} = \\dfrac{5}{9}\\left({}^{\\circ}\\mathrm{F} - 32\\right)',
+          'C->K': '\\mathrm{K} = {}^{\\circ}\\mathrm{C} + 273.15',
+          'K->C': '^{\\circ}\\mathrm{C} = \\mathrm{K} - 273.15',
+          'F->K': '\\mathrm{K} = \\dfrac{5}{9}\\left({}^{\\circ}\\mathrm{F} - 32\\right) + 273.15',
+          'K->F': '^{\\circ}\\mathrm{F} = \\dfrac{9}{5}\\left(\\mathrm{K} - 273.15\\right) + 32',
+          'C->R': '^{\\circ}\\mathrm{R} = \\dfrac{9}{5}\\left({}^{\\circ}\\mathrm{C} + 273.15\\right)',
+          'R->C': '^{\\circ}\\mathrm{C} = \\dfrac{5}{9}\\left({}^{\\circ}\\mathrm{R} - 491.67\\right)',
+          'F->R': '^{\\circ}\\mathrm{R} = {}^{\\circ}\\mathrm{F} + 459.67',
+          'R->F': '^{\\circ}\\mathrm{F} = {}^{\\circ}\\mathrm{R} - 459.67',
+          'K->R': '^{\\circ}\\mathrm{R} = \\dfrac{9}{5}\\cdot \\mathrm{K}',
+          'R->K': '\\mathrm{K} = \\dfrac{5}{9}\\cdot {}^{\\circ}\\mathrm{R}'
+        };
+        if (tempFormulas[`${from.id}->${to.id}`]) {
+          return tempFormulas[`${from.id}->${to.id}`];
+        }
+      }
+      if (cat.id === 'angle') {
+        const angleFormulas = {
+          'deg->rad': 'y = x\\cdot \\dfrac{\\pi}{180}',
+          'rad->deg': 'y = x\\cdot \\dfrac{180}{\\pi}',
+          'grad->rad': 'y = x\\cdot \\dfrac{\\pi}{200}',
+          'rad->grad': 'y = x\\cdot \\dfrac{200}{\\pi}',
+          'deg->grad': 'y = x\\cdot \\dfrac{10}{9}',
+          'grad->deg': 'y = x\\cdot \\dfrac{9}{10}',
+          'deg->rev': 'y = \\dfrac{x}{360}',
+          'rev->deg': 'y = 360\\cdot x',
+          'rad->rev': 'y = \\dfrac{x}{2\\pi}',
+          'rev->rad': 'y = 2\\pi\\cdot x',
+          'grad->rev': 'y = \\dfrac{x}{400}',
+          'rev->grad': 'y = 400\\cdot x'
+        };
+        if (angleFormulas[`${from.id}->${to.id}`]) {
+          return angleFormulas[`${from.id}->${to.id}`];
+        }
+      }
+      if (cat.id === 'fuel') {
+        const fuelInv = {
+          'L100->kmL': '100', 'kmL->L100': '100',
+          'L100->mpgUS': '235.2146', 'mpgUS->L100': '235.2146',
+          'L100->mpgUK': '282.4809', 'mpgUK->L100': '282.4809'
+        };
+        const k = fuelInv[`${from.id}->${to.id}`];
+        if (k) return `y = \\dfrac{${k}}{x}`;
+        const factor = to.fromBase(1) / from.fromBase(1);
+        if (factor < 1) {
+          return `y = \\dfrac{x}{${formatUnitFormulaLatexNum(1 / factor)}}`;
+        }
+        return `y = x\\cdot ${formatUnitFormulaLatexNum(factor)}`;
+      }
+      const ratio = from.factor / to.factor;
+      if (ratio < 1 && ratio >= 1e-6) {
+        return `y = \\dfrac{x}{${formatUnitFormulaLatexNum(1 / ratio)}}`;
+      }
+      return `y = x\\cdot ${formatUnitFormulaLatexNum(ratio)}`;
+    }
+
+    function openUnitConverterModal(catIdx = unitConverterState.catIdx, preserveUnits = false) {
+      const cat = UNIT_CONVERTER_CATEGORIES[catIdx] || UNIT_CONVERTER_CATEGORIES[0];
+      if (!preserveUnits || unitConverterState.catIdx !== catIdx) {
+        unitConverterState.catIdx = catIdx;
+        unitConverterState.fromId = cat.defaultFrom;
+        unitConverterState.toId = cat.defaultTo;
+      }
+
+      let rawValue = '';
+      let openDropdown = null; // null | 'from' | 'to'
+      let dropdownIndex = 0;
+      let updateUI = () => {};
+
+      const CHEVRON_DOWN_SVG = '<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 4.5 6 8 9.5 4.5"/></svg>';
+      const ARROW_RIGHT_SVG = '<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="10" x2="15.5" y2="10"/><polyline points="11.5 5.5 16 10 11.5 14.5"/></svg>';
+      const SWAP_SVG = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h10.5M10.2 2.8L13 5.5l-2.8 2.7"/><path d="M13.5 10.5H3M5.8 7.8L3 10.5l2.8 2.7"/></svg>';
+      const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#007aff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8.5 6.5 12 13 4.5"/></svg>';
+
+      const getCurrentUnits = () => ({
+        from: cat.units.find((u) => u.id === unitConverterState.fromId) || cat.units[0],
+        to: cat.units.find((u) => u.id === unitConverterState.toId) || cat.units[0]
+      });
+
+      const closeDropdown = () => {
+        if (!openDropdown) return;
+        openDropdown = null;
+        updateUI();
+      };
+
+      const toggleDropdown = (which) => {
+        if (openDropdown === which) {
+          closeDropdown();
+          return;
+        }
+        openDropdown = which;
+        const curId = which === 'from' ? unitConverterState.fromId : unitConverterState.toId;
+        dropdownIndex = Math.max(0, cat.units.findIndex((u) => u.id === curId));
+        modalNav.focusIndex = which === 'from' ? 1 : 2;
+        updateModalFocus();
+      };
+
+      const pickDropdownUnit = (unitIdx) => {
+        if (!openDropdown) return;
+        const chosen = cat.units[unitIdx];
+        if (!chosen) return;
+        unitConverterState[openDropdown === 'from' ? 'fromId' : 'toId'] = chosen.id;
+        openDropdown = null;
+        updateUI();
+      };
+
+      const swapUnits = () => {
+        openDropdown = null;
+        const tmp = unitConverterState.fromId;
+        unitConverterState.fromId = unitConverterState.toId;
+        unitConverterState.toId = tmp;
+        updateUI();
+      };
+
+      const commitToHistory = () => {
+        const parsed = parseUnitInput(rawValue);
+        if (!parsed.ok) {
+          modalNav.focusIndex = 0;
+          updateModalFocus();
+          showToast(parsed.reason === 'div0' ? 'División por cero' : 'Ingresa un valor para convertir');
+          return;
+        }
+        const conv = convertUnitValue(cat, unitConverterState.fromId, unitConverterState.toId, parsed.value);
+        if (!conv.ok) {
+          showToast(conv.error);
+          return;
+        }
+        unitConverterState.rawValue = rawValue;
+        const safeSym = (s) => s.replace(/%/g, '\\%');
+        const inLatex = `${formatUnitInputArg(rawValue, parsed.value)}\\,\\text{${safeSym(conv.from.symbol)}} \\to \\text{${safeSym(conv.to.symbol)}}`;
+        const resLatexNum = formatUnitLatexNum(conv.value);
+        const outLatex = `${resLatexNum}\\,\\text{${safeSym(conv.to.symbol)}}`;
+        const resStr = formatUnitNumber(conv.value);
+        closeModal();
+        renderHistoryItem({
+          status: 'OK',
+          inputExpr: `${rawValue} ${conv.from.symbol} → ${conv.to.symbol}`,
+          inputLatex: inLatex,
+          exactLatex: outLatex,
+          approxLatex: outLatex,
+          raw: `${resStr} ${conv.to.symbol}`,
+          approxRaw: `${resStr} ${conv.to.symbol}`,
+          copyLatex: resLatexNum
+        });
+      };
+
+      openModal(
+        cat.name,
+        (body) => {
+          const root = document.createElement('div');
+          root.className = 'unit-sym-root';
+          root.addEventListener('click', (e) => {
+            if (openDropdown && !e.target.closest('.unit-dropdown-menu') && !e.target.closest('.unit-sym-select')) {
+              closeDropdown();
+            }
+          });
+
+          const topWrap = document.createElement('div');
+          topWrap.className = 'unit-sym-top';
+
+          // Encabezados limpios (sin píldora "en vivo")
+          const headers = document.createElement('div');
+          headers.className = 'unit-sym-headers';
+          headers.innerHTML = '<span>Origen</span><span></span><span>Destino</span>';
+          topWrap.appendChild(headers);
+
+          // Fila simétrica: [Valor | Unidad origen] -> [Resultado solo lectura | Unidad destino]
+          const symRow = document.createElement('div');
+          symRow.className = 'unit-sym-row';
+
+          // Lado izquierdo (Origen)
+          const leftSide = document.createElement('div');
+          leftSide.className = 'unit-sym-side';
+
+          // Control 0 (Tab 1): Valor origen
+          const valBox = document.createElement('div');
+          valBox.className = 'menu-row unit-sym-val';
+          valBox.id = 'unit-value-box';
+          valBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDropdown = null;
+            modalNav.focusIndex = 0;
+            updateModalFocus();
+          });
+
+          // Control 1 (Tab 2): Unidad origen
+          const fromSelect = document.createElement('div');
+          fromSelect.className = 'menu-row unit-sym-select';
+          fromSelect.id = 'unit-from-select';
+          fromSelect.innerHTML = `<span class="u-sym" id="unit-from-sym"></span><span class="u-chev">${CHEVRON_DOWN_SVG}</span>`;
+          fromSelect.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleDropdown('from');
+          });
+
+          leftSide.appendChild(valBox);
+          leftSide.appendChild(fromSelect);
+
+          // Flecha central ->
+          const arrowEl = document.createElement('div');
+          arrowEl.className = 'unit-sym-arrow';
+          arrowEl.innerHTML = ARROW_RIGHT_SVG;
+
+          // Lado derecho (Destino)
+          const rightSide = document.createElement('div');
+          rightSide.className = 'unit-sym-side';
+
+          // Casilla derecha de resultado (solo lectura, NO tiene .menu-row para que Tab la salte)
+          const resBox = document.createElement('div');
+          resBox.className = 'unit-sym-val is-readonly is-empty';
+          resBox.id = 'unit-result-value';
+          resBox.setAttribute('aria-readonly', 'true');
+          resBox.textContent = '—';
+
+          // Control 2 (Tab 3): Unidad destino
+          const toSelect = document.createElement('div');
+          toSelect.className = 'menu-row unit-sym-select';
+          toSelect.id = 'unit-to-select';
+          toSelect.innerHTML = `<span class="u-sym" id="unit-to-sym"></span><span class="u-chev">${CHEVRON_DOWN_SVG}</span>`;
+          toSelect.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleDropdown('to');
+          });
+
+          rightSide.appendChild(resBox);
+          rightSide.appendChild(toSelect);
+
+          symRow.appendChild(leftSide);
+          symRow.appendChild(arrowEl);
+          symRow.appendChild(rightSide);
+          topWrap.appendChild(symRow);
+
+          // Control 3 (Tab 4): Botón centrado para invertir unidades
+          const swapWrap = document.createElement('div');
+          swapWrap.className = 'unit-swap-center-wrap';
+          const swapBtn = document.createElement('div');
+          swapBtn.className = 'menu-row unit-swap-pill';
+          swapBtn.id = 'unit-swap-btn';
+          swapBtn.innerHTML = `${SWAP_SVG}<span>Invertir unidades</span>`;
+          swapBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            modalNav.focusIndex = 3;
+            swapUnits();
+            updateModalFocus();
+          });
+          swapWrap.appendChild(swapBtn);
+          topWrap.appendChild(swapWrap);
+
+          // Recuadro con fórmula de conversión general en KaTeX (fracciones verticales)
+          const formulaCard = document.createElement('div');
+          formulaCard.className = 'unit-formula-card';
+          const formulaMath = document.createElement('div');
+          formulaMath.className = 'unit-formula-math';
+          formulaMath.id = 'unit-formula-math';
+          const formulaWarn = document.createElement('span');
+          formulaWarn.className = 'unit-formula-warn';
+          formulaWarn.id = 'unit-result-warn';
+          formulaCard.appendChild(formulaMath);
+          formulaCard.appendChild(formulaWarn);
+          topWrap.appendChild(formulaCard);
+
+          // Control 4 (Tab 5): Botón único Historial ↵ (sin botón Fórmula y sin texto de asistencia)
+          const historyBtn = document.createElement('div');
+          historyBtn.className = 'menu-row unit-history-pill';
+          historyBtn.id = 'unit-history-btn';
+          historyBtn.textContent = 'Historial ↵';
+          historyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            commitToHistory();
+          });
+
+          // Lista desplegable explorable hacia abajo
+          const dropdownEl = document.createElement('div');
+          dropdownEl.className = 'unit-dropdown-menu';
+          dropdownEl.id = 'unit-dropdown-menu';
+
+          root.appendChild(topWrap);
+          root.appendChild(historyBtn);
+          root.appendChild(dropdownEl);
+          body.appendChild(root);
+
+          const fromSymEl = fromSelect.querySelector('#unit-from-sym');
+          const toSymEl = toSelect.querySelector('#unit-to-sym');
+
+          const renderDropdown = () => {
+            dropdownEl.classList.toggle('open', Boolean(openDropdown));
+            dropdownEl.classList.toggle('align-from', openDropdown === 'from');
+            dropdownEl.classList.toggle('align-to', openDropdown === 'to');
+            fromSelect.classList.toggle('is-open', openDropdown === 'from');
+            toSelect.classList.toggle('is-open', openDropdown === 'to');
+            if (!openDropdown) {
+              dropdownEl.innerHTML = '';
+              return;
+            }
+            const activeId = openDropdown === 'from' ? unitConverterState.fromId : unitConverterState.toId;
+            dropdownEl.innerHTML = '';
+            cat.units.forEach((u, idx) => {
+              const item = document.createElement('div');
+              item.className = 'unit-dd-item';
+              if (u.id === activeId) item.classList.add('dd-selected');
+              if (idx === dropdownIndex) item.classList.add('dd-focused');
+              item.dataset.unitId = u.id;
+              item.innerHTML = `<span class="unit-dd-left"><span class="unit-dd-sym">${u.symbol}</span><span class="unit-dd-name">${u.label}</span></span>${u.id === activeId ? CHECK_SVG : ''}`;
+              item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                pickDropdownUnit(idx);
+              });
+              dropdownEl.appendChild(item);
+            });
+            const focusedDd = dropdownEl.querySelector('.unit-dd-item.dd-focused');
+            if (focusedDd) focusedDd.scrollIntoView({ block: 'nearest' });
+          };
+
+          updateUI = () => {
+            const { from, to } = getCurrentUnits();
+            const isValFocused = modalNav.focusIndex === 0 && !openDropdown;
+
+            // Renderizar recuadro izquierdo (Valor)
+            valBox.innerHTML = '';
+            valBox.classList.remove('is-compact', 'is-tiny');
+            if (!rawValue) {
+              const ph = document.createElement('span');
+              ph.className = 'unit-placeholder';
+              ph.textContent = 'Valor';
+              valBox.appendChild(ph);
+            } else {
+              if (rawValue.length >= 10) valBox.classList.add('is-tiny');
+              else if (rawValue.length >= 7) valBox.classList.add('is-compact');
+              const span = document.createElement('span');
+              span.textContent = rawValue;
+              valBox.appendChild(span);
+              if (isValFocused) {
+                const caret = document.createElement('span');
+                caret.className = 'unit-sym-caret';
+                valBox.appendChild(caret);
+              }
+            }
+
+            // Unidades
+            fromSymEl.textContent = from.symbol;
+            fromSelect.title = `${from.label} (${from.symbol})`;
+            toSymEl.textContent = to.symbol;
+            toSelect.title = `${to.label} (${to.symbol})`;
+
+            // Fórmula general de conversión en KaTeX con fracciones verticales
+            const formulaLatex = buildUnitGeneralFormulaLatex(cat, from, to);
+            formulaMath.dataset.formulaLatex = formulaLatex;
+            if (window.katex) {
+              try {
+                katex.render(formulaLatex, formulaMath, { macros: KATEX_MACROS, throwOnError: false, displayMode: false });
+              } catch (_) {
+                formulaMath.textContent = formulaLatex;
+              }
+            } else {
+              formulaMath.textContent = formulaLatex;
+            }
+
+            // Resultado en vivo en la casilla derecha (solo lectura)
+            resBox.classList.remove('is-empty', 'is-error', 'is-compact', 'is-tiny');
+            formulaWarn.textContent = '';
+            const parsed = parseUnitInput(rawValue);
+            if (!parsed.ok) {
+              if (parsed.reason === 'empty') {
+                resBox.classList.add('is-empty');
+                resBox.textContent = '—';
+              } else {
+                resBox.classList.add('is-error');
+                resBox.textContent = parsed.reason === 'div0' ? '÷ 0' : 'Inválido';
+              }
+            } else {
+              const conv = convertUnitValue(cat, from.id, to.id, parsed.value);
+              if (!conv.ok) {
+                resBox.classList.add('is-error');
+                resBox.textContent = '> 0';
+                formulaWarn.textContent = conv.error;
+              } else {
+                const resStr = formatUnitNumber(conv.value);
+                if (resStr.length >= 10) resBox.classList.add('is-tiny');
+                else if (resStr.length >= 7) resBox.classList.add('is-compact');
+                resBox.textContent = resStr;
+                if (conv.warn) formulaWarn.textContent = conv.warn;
+              }
+            }
+
+            renderDropdown();
+          };
+
+          updateUI();
+        },
+        {
+          mode: 'list',
+          initialIndex: 0,
+          onBack: () => openUnitConverterCategoriesModal(catIdx),
+          onEscape: () => {
+            if (openDropdown) {
+              closeDropdown();
+              return true;
+            }
+            return false;
+          },
+          onNav: (dir, source) => {
+            if (openDropdown) {
+              if (source === 'tab') {
+                openDropdown = null;
+                return false; // cierra desplegable y deja que Tab avance en orden normal
+              }
+              if (dir === 'down') {
+                dropdownIndex = (dropdownIndex + 1) % cat.units.length;
+                updateUI();
+                return true;
+              }
+              if (dir === 'up') {
+                dropdownIndex = (dropdownIndex - 1 + cat.units.length) % cat.units.length;
+                updateUI();
+                return true;
+              }
+              if (dir === 'left' || dir === 'right') {
+                closeDropdown();
+                return true;
+              }
+              return true;
+            }
+
+            // Con desplegable cerrado: Tab sigue estrictamente [0 -> 1 -> 2 -> 3 -> 4]
+            if (source === 'tab') {
+              return false;
+            }
+
+            const idx = modalNav.focusIndex;
+            if ((dir === 'down' || dir === 'up') && (idx === 1 || idx === 2)) {
+              toggleDropdown(idx === 1 ? 'from' : 'to');
+              return true;
+            }
+            if (dir === 'right') {
+              if (idx < 4) {
+                modalNav.focusIndex = idx + 1;
+                updateModalFocus();
+              }
+              return true;
+            }
+            if (dir === 'left') {
+              if (idx > 0) {
+                modalNav.focusIndex = idx - 1;
+                updateModalFocus();
+              }
+              return true;
+            }
+            return false;
+          },
+          onFocusChange: () => updateUI(),
+          onKeyAction: (keyStr) => {
+            const idx = modalNav.focusIndex;
+            if (keyStr === 'ENTER') {
+              if (openDropdown) {
+                pickDropdownUnit(dropdownIndex);
+                return;
+              }
+              if (idx === 3) {
+                swapUnits();
+                return;
+              }
+              commitToHistory();
+              return;
+            }
+            if (keyStr === ' ') {
+              if (openDropdown) {
+                pickDropdownUnit(dropdownIndex);
+              } else if (idx === 1) {
+                toggleDropdown('from');
+              } else if (idx === 2) {
+                toggleDropdown('to');
+              } else if (idx === 3) {
+                swapUnits();
+              }
+              return;
+            }
+            if (openDropdown) return;
+            if (keyStr === 'BACKSPACE') {
+              if (idx !== 0) return;
+              rawValue = rawValue.slice(0, -1);
+              unitConverterState.rawValue = rawValue;
+              updateUI();
+              return;
+            }
+            if (idx !== 0) return;
+            const norm = keyStr === ',' ? '.' : keyStr;
+            if (!/^[0-9.\-+eE/π]$/.test(norm)) return;
+            rawValue += norm;
+            unitConverterState.rawValue = rawValue;
+            updateUI();
+          }
+        }
+      );
+    }
+
+    function openUnitConverterCategoriesModal(initialIndex = unitConverterState.catIdx) {
+      openModal('Conversor de unidades', (body) => {
+        const list = document.createElement('div');
+        list.className = 'menu-list';
+        UNIT_CONVERTER_CATEGORIES.forEach((cat, idx) => {
+          const row = document.createElement('div');
+          row.className = 'menu-row';
+          row.dataset.hasSubmenu = 'true';
+          row.dataset.shortcut = cat.shortcut;
+          row.innerHTML = `<span class="menu-cat-left">${cat.iconSvg}<span>${cat.shortcut.toUpperCase()}: ${cat.name}</span></span><span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;"><small>${cat.preview}</small>${MENU_CHEVRON_SVG}</span>`;
+          row.onclick = () => openUnitConverterModal(idx, false);
+          list.appendChild(row);
+        });
+        body.appendChild(list);
+      }, { mode: 'list', initialIndex, onBack: () => openMainMenuModal(7) });
+    }
     const CHASSIS_STORAGE_KEY = 'scratchpad_cas_chassis_style';
     const CHASSIS_OPTIONS = [
       {
@@ -5885,6 +7161,7 @@
         case 'esc':
           if (modalNav.isOpen) {
             if (!isCtrl) {
+              if (typeof modalNav.onEscape === 'function' && modalNav.onEscape() === true) return;
               if (modalNav.onBack) modalNav.onBack();
               else closeModal();
             }
@@ -5917,7 +7194,7 @@
 
         case 'tab':
           if (modalNav.isOpen) {
-            moveModalFocus(isCtrl ? 'up' : 'down');
+            moveModalFocus(isCtrl ? 'up' : 'down', 'tab');
             return;
           }
           handleMathTabNav(!isCtrl);
@@ -6400,7 +7677,7 @@
         }
         if (typeof modalNav.onKeyAction === 'function') {
           if (e.key === 'Backspace') { e.preventDefault(); modalNav.onKeyAction('BACKSPACE'); return; }
-          if (e.key === 'Tab') { e.preventDefault(); moveModalFocus(e.shiftKey ? 'up' : 'down'); return; }
+          if (e.key === 'Tab') { e.preventDefault(); moveModalFocus(e.shiftKey ? 'up' : 'down', 'tab'); return; }
           if (e.key === 'Enter') { e.preventDefault(); modalNav.onKeyAction('ENTER'); return; }
           if (e.key === 'ArrowDown') { e.preventDefault(); moveModalFocus('down'); return; }
           if (e.key === 'ArrowUp') { e.preventDefault(); moveModalFocus('up'); return; }
