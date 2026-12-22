@@ -8,7 +8,7 @@ let lastAns = '0';
 let lastAnsLatex = '0';
 let currentAngleMode = 'RAD';
 const userVariables = new Map();
-const WORKER_VERSION = 'v2.17';
+const WORKER_VERSION = 'v2.18';
 
 self.postMessage({
   type: 'WORKER_INIT',
