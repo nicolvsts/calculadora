@@ -1,20 +1,20 @@
 // sw.js — Service Worker para ejecución 100% Offline de Scratchpad (PWA)
-const CACHE_NAME = 'own-calc-cas-v2.15';
+const CACHE_NAME = 'own-calc-cas-v2.16';
 
 // Archivos ligeros del shell principal (se cachean al instante en install)
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './manifest.json?v=v2.15',
+  './manifest.json?v=v2.16',
   './icon.svg',
-  './icon.svg?v=v2.15',
+  './icon.svg?v=v2.16',
   './apple-touch-icon.png',
-  './apple-touch-icon.png?v=v2.15',
+  './apple-touch-icon.png?v=v2.16',
   './icon-192.png',
-  './icon-192.png?v=v2.15',
+  './icon-192.png?v=v2.16',
   './icon-512.png',
-  './cas.worker.js?v=v2.15'
+  './cas.worker.js?v=v2.16'
 ];
 
 // Motor simbólico Wasm, librerías 2D y tipografías locales (se pre-cachean sin bloquear la activación)
