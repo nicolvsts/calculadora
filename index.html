@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Scratchpad" />
-  <link rel="manifest" href="./manifest.json?v=v2.16" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=v2.16" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=v2.16" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=v2.16" />
+  <link rel="manifest" href="./manifest.json?v=v2.17" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=v2.17" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=v2.17" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=v2.17" />
   <title>Scratchpad</title>
   <script>
     try {
@@ -2007,7 +2007,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v2.16</span>
+              Scratchpad <span id="app-version" class="version-tag">v2.17</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -2580,7 +2580,7 @@
 
   <script>
     // Versión actual de la aplicación (v2.xx para mejoras incrementales)
-    const APP_VERSION = 'v2.16';
+    const APP_VERSION = 'v2.17';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -3705,6 +3705,7 @@
         helpBodyEl.appendChild(sec);
       }
 
+      cancelSmoothScroll(helpBodyEl);
       helpBodyEl.scrollTop = 0;
       helpOverlayEl.classList.add('open');
       isHelpPopoverOpen = true;
@@ -3712,9 +3713,19 @@
 
     function closeHelpPopover() {
       if (!isHelpPopoverOpen) return;
+      cancelSmoothScroll(helpBodyEl);
       helpOverlayEl.classList.remove('open');
       isHelpPopoverOpen = false;
     }
+
+    function scrollHelpPopoverBy(delta) {
+      const st = smoothScrollStates.get(helpBodyEl);
+      const base = (st && st.rafId) ? st.target : helpBodyEl.scrollTop;
+      smoothScrollTo(helpBodyEl, base + delta, { animate: true });
+    }
+
+    helpBodyEl.addEventListener('wheel', () => cancelSmoothScroll(helpBodyEl), { passive: true });
+    helpBodyEl.addEventListener('touchstart', () => cancelSmoothScroll(helpBodyEl), { passive: true });
 
     helpCloseBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -3735,31 +3746,108 @@
       return top;
     }
 
-    function ensureItemVisible(container, el, isFirstRow, isLastRow, safePad = 24) {
+    const MENU_SCROLL_DURATION_MS = 165; // Opción A: iOS Snappy (ease-out cúbico)
+    const smoothScrollStates = new WeakMap();
+
+    function getSmoothScrollState(container) {
+      let st = smoothScrollStates.get(container);
+      if (!st) {
+        st = { rafId: 0, startVal: 0, target: 0, startTime: 0, onFrame: null };
+        smoothScrollStates.set(container, st);
+      }
+      return st;
+    }
+
+    function cancelSmoothScroll(container) {
+      if (!container) return;
+      const st = smoothScrollStates.get(container);
+      if (st && st.rafId) {
+        cancelAnimationFrame(st.rafId);
+        st.rafId = 0;
+        st.onFrame = null;
+      }
+    }
+
+    function smoothScrollTo(container, target, options = {}) {
+      if (!container) return;
+      const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+      const clampedTarget = Math.max(0, Math.min(maxScroll, target));
+      const animate = options.animate !== false;
+      const duration = options.duration ?? MENU_SCROLL_DURATION_MS;
+      const onFrame = typeof options.onFrame === 'function' ? options.onFrame : null;
+      const st = getSmoothScrollState(container);
+
+      if (!animate || typeof requestAnimationFrame !== 'function') {
+        cancelSmoothScroll(container);
+        st.target = clampedTarget;
+        container.scrollTop = clampedTarget;
+        if (onFrame) onFrame();
+        return;
+      }
+
+      // Si ya se está animando hacia el mismo destino, no reiniciar el temporizador
+      if (st.rafId && Math.abs(st.target - clampedTarget) < 0.5) {
+        if (onFrame) st.onFrame = onFrame;
+        return;
+      }
+
+      const curScroll = container.scrollTop;
+      if (Math.abs(curScroll - clampedTarget) < 0.5) {
+        cancelSmoothScroll(container);
+        st.target = clampedTarget;
+        container.scrollTop = clampedTarget;
+        if (onFrame) onFrame();
+        return;
+      }
+
+      cancelSmoothScroll(container);
+      st.startVal = curScroll;
+      st.target = clampedTarget;
+      st.startTime = performance.now();
+      st.onFrame = onFrame;
+
+      const step = (now) => {
+        const t = Math.min(1, Math.max(0, (now - st.startTime) / duration));
+        const ease = 1 - Math.pow(1 - t, 3); // ease-out cúbico (iOS Snappy)
+        container.scrollTop = st.startVal + (st.target - st.startVal) * ease;
+        if (st.onFrame) st.onFrame();
+        if (t < 1) {
+          st.rafId = requestAnimationFrame(step);
+        } else {
+          container.scrollTop = st.target;
+          st.rafId = 0;
+          const doneCb = st.onFrame;
+          st.onFrame = null;
+          if (doneCb) doneCb();
+        }
+      };
+      st.rafId = requestAnimationFrame(step);
+    }
+
+    function ensureItemVisible(container, el, isFirstRow, isLastRow, safePad = 24, options = {}) {
       if (!container || !el) return;
       const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
-      if (maxScroll <= 0) {
-        container.scrollTop = 0;
-        return;
+      let targetScroll;
+      if (maxScroll <= 0 || isFirstRow) {
+        targetScroll = 0;
+      } else if (isLastRow) {
+        targetScroll = maxScroll;
+      } else {
+        const st = smoothScrollStates.get(container);
+        const elTop = getOffsetTopWithin(el, container);
+        const elBot = elTop + el.offsetHeight;
+        const viewTop = (st && st.rafId) ? st.target : container.scrollTop;
+        const viewBot = viewTop + container.clientHeight;
+        const pad = Math.min(safePad, Math.max(4, Math.floor((container.clientHeight - el.offsetHeight) / 2)));
+        if (elTop < viewTop + pad) {
+          targetScroll = Math.max(0, elTop - pad);
+        } else if (elBot > viewBot - pad) {
+          targetScroll = Math.min(maxScroll, elBot - container.clientHeight + pad);
+        } else {
+          targetScroll = viewTop;
+        }
       }
-      if (isFirstRow) {
-        container.scrollTop = 0;
-        return;
-      }
-      if (isLastRow) {
-        container.scrollTop = maxScroll;
-        return;
-      }
-      const elTop = getOffsetTopWithin(el, container);
-      const elBot = elTop + el.offsetHeight;
-      const viewTop = container.scrollTop;
-      const viewBot = viewTop + container.clientHeight;
-      const pad = Math.min(safePad, Math.max(4, Math.floor((container.clientHeight - el.offsetHeight) / 2)));
-      if (elTop < viewTop + pad) {
-        container.scrollTop = Math.max(0, elTop - pad);
-      } else if (elBot > viewBot - pad) {
-        container.scrollTop = Math.min(maxScroll, elBot - container.clientHeight + pad);
-      }
+      smoothScrollTo(container, targetScroll, options);
     }
 
     function computeScrollEdges(container, contentEls) {
@@ -3860,6 +3948,8 @@
       }
     }
 
+    modalBodyEl.addEventListener('wheel', () => cancelSmoothScroll(modalBodyEl), { passive: true });
+    modalBodyEl.addEventListener('touchstart', () => cancelSmoothScroll(modalBodyEl), { passive: true });
     modalBodyEl.addEventListener('scroll', scheduleModalScrollDepth, { passive: true });
     window.addEventListener('resize', () => {
       if (modalNav.isOpen) scheduleModalScrollDepth();
@@ -3867,6 +3957,7 @@
 
     function openModal(title, renderFn, options = {}) {
       closeHelpPopover();
+      cancelSmoothScroll(modalBodyEl);
       modalTitleEl.textContent = title;
       modalBodyEl.innerHTML = '';
       modalBodyEl.scrollTop = 0;
@@ -3894,7 +3985,7 @@
       const selector = modalNav.mode === 'grid' ? '.palette-cell' : '.menu-row';
       modalNav.items = Array.from(modalBodyEl.querySelectorAll(selector));
       modalNav.focusIndex = Math.min(options.initialIndex || 0, Math.max(0, modalNav.items.length - 1));
-      updateModalFocus();
+      updateModalFocus({ animate: false });
       updateEntryActiveState();
       updateModalScrollDepth();
       scheduleModalScrollDepth();
@@ -3902,6 +3993,7 @@
 
     function closeModal() {
       closeHelpPopover();
+      cancelSmoothScroll(modalBodyEl);
       modalEl.classList.remove('open');
       modalDepthTopEl?.classList.remove('visible');
       modalDepthBottomEl?.classList.remove('visible');
@@ -3923,7 +4015,8 @@
       focusEntryBar();
     }
 
-    function updateModalFocus() {
+    function updateModalFocus(options = {}) {
+      const animate = options.animate !== false;
       const len = modalNav.items.length;
       const cols = modalNav.mode === 'grid' ? (modalNav.cols || 4) : 1;
       const lastRow = Math.floor(Math.max(0, len - 1) / cols);
@@ -3932,7 +4025,10 @@
         el.classList.toggle('focused-item', isFocused);
         if (isFocused) {
           const curRow = Math.floor(idx / cols);
-          ensureItemVisible(modalBodyEl, el, curRow === 0, curRow === lastRow, 24);
+          ensureItemVisible(modalBodyEl, el, curRow === 0, curRow === lastRow, 24, {
+            animate,
+            onFrame: updateModalScrollDepth
+          });
         }
       });
       const focusedEl = modalNav.items[modalNav.focusIndex];
@@ -6460,11 +6556,14 @@
             applyEdgeMicroDepth(dropdownScrollEl, ddItems, hasTop, hasBot, 10);
           };
 
+          dropdownScrollEl.addEventListener('wheel', () => cancelSmoothScroll(dropdownScrollEl), { passive: true });
+          dropdownScrollEl.addEventListener('touchstart', () => cancelSmoothScroll(dropdownScrollEl), { passive: true });
           dropdownScrollEl.addEventListener('scroll', () => {
             if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateDropdownDepth);
             else updateDropdownDepth();
           }, { passive: true });
 
+          let renderedDropdownSide = null;
           const renderDropdown = () => {
             dropdownEl.classList.toggle('open', Boolean(openDropdown));
             dropdownEl.classList.toggle('align-from', openDropdown === 'from');
@@ -6472,28 +6571,38 @@
             fromSelect.classList.toggle('is-open', openDropdown === 'from');
             toSelect.classList.toggle('is-open', openDropdown === 'to');
             if (!openDropdown) {
+              cancelSmoothScroll(dropdownScrollEl);
+              renderedDropdownSide = null;
               dropdownScrollEl.innerHTML = '';
               dropdownDepthTop.classList.remove('visible');
               dropdownDepthBot.classList.remove('visible');
               return;
             }
             const activeId = openDropdown === 'from' ? unitConverterState.fromId : unitConverterState.toId;
-            const prevScroll = dropdownScrollEl.scrollTop;
-            dropdownScrollEl.innerHTML = '';
-            cat.units.forEach((u, idx) => {
-              const item = document.createElement('div');
-              item.className = 'unit-dd-item';
-              if (u.id === activeId) item.classList.add('dd-selected');
-              if (idx === dropdownIndex) item.classList.add('dd-focused');
-              item.dataset.unitId = u.id;
-              item.innerHTML = `<span class="unit-dd-left"><span class="unit-dd-sym">${u.symbol}</span><span class="unit-dd-name">${u.label}</span></span>${u.id === activeId ? CHECK_SVG : ''}`;
-              item.addEventListener('click', (e) => {
-                e.stopPropagation();
-                pickDropdownUnit(idx);
+            const wasSameDropdown = renderedDropdownSide === openDropdown && dropdownScrollEl.children.length === cat.units.length;
+            if (!wasSameDropdown) {
+              cancelSmoothScroll(dropdownScrollEl);
+              renderedDropdownSide = openDropdown;
+              dropdownScrollEl.innerHTML = '';
+              cat.units.forEach((u, idx) => {
+                const item = document.createElement('div');
+                item.className = 'unit-dd-item';
+                if (u.id === activeId) item.classList.add('dd-selected');
+                if (idx === dropdownIndex) item.classList.add('dd-focused');
+                item.dataset.unitId = u.id;
+                item.innerHTML = `<span class="unit-dd-left"><span class="unit-dd-sym">${u.symbol}</span><span class="unit-dd-name">${u.label}</span></span>${u.id === activeId ? CHECK_SVG : ''}`;
+                item.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  pickDropdownUnit(idx);
+                });
+                dropdownScrollEl.appendChild(item);
               });
-              dropdownScrollEl.appendChild(item);
-            });
-            dropdownScrollEl.scrollTop = prevScroll;
+              dropdownScrollEl.scrollTop = 0;
+            } else {
+              Array.from(dropdownScrollEl.children).forEach((item, idx) => {
+                item.classList.toggle('dd-focused', idx === dropdownIndex);
+              });
+            }
             const focusedDd = dropdownScrollEl.querySelector('.unit-dd-item.dd-focused');
             if (focusedDd) {
               ensureItemVisible(
@@ -6501,7 +6610,8 @@
                 focusedDd,
                 dropdownIndex === 0,
                 dropdownIndex === cat.units.length - 1,
-                20
+                20,
+                { animate: wasSameDropdown, onFrame: updateDropdownDepth }
               );
             }
             updateDropdownDepth();
@@ -7566,9 +7676,9 @@
           setCtrl(false);
           closeHelpPopover();
         } else if (keyId === 'up') {
-          helpBodyEl.scrollTop -= 28;
+          scrollHelpPopoverBy(-36);
         } else if (keyId === 'down') {
-          helpBodyEl.scrollTop += 28;
+          scrollHelpPopoverBy(36);
         }
         return;
       }
@@ -8100,10 +8210,10 @@
             closeHelpPopover();
           } else if (e.key === 'ArrowDown') {
             e.preventDefault();
-            helpBodyEl.scrollTop += 28;
+            scrollHelpPopoverBy(36);
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            helpBodyEl.scrollTop -= 28;
+            scrollHelpPopoverBy(-36);
           } else if (!isBrowserShortcut) {
             e.preventDefault();
             e.stopPropagation();
