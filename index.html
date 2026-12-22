@@ -10,9 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Scratchpad" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json?v=v2.15" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=v2.15" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=v2.15" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=v2.15" />
   <title>Scratchpad</title>
   <script>
     try {
@@ -103,9 +104,7 @@
     .unit-sym-root {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
-      min-height: 210px;
+      justify-content: flex-start;
       padding: 4px 1px 2px;
       position: relative;
       gap: 7px;
@@ -389,20 +388,73 @@
       top: 63px;
       width: 162px;
       max-height: 148px;
-      overflow-y: auto;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.98);
       border: 1px solid rgba(60, 60, 67, 0.22);
       border-radius: 11px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
-      padding: 4px;
       z-index: 35;
       display: none;
       flex-direction: column;
-      gap: 1px;
     }
 
     .unit-dropdown-menu.open {
       display: flex;
+    }
+
+    .unit-dropdown-scroll {
+      max-height: 148px;
+      overflow-y: auto;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .unit-dropdown-scroll::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .unit-dd-depth {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .unit-dd-depth.visible {
+      opacity: 1;
+    }
+
+    .unit-dd-depth.top {
+      top: 0;
+      height: 22px;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.5) 52%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      box-shadow: inset 0 6px 9px -7px rgba(15, 23, 42, 0.22);
+    }
+
+    .unit-dd-depth.bottom {
+      bottom: 0;
+      height: 24px;
+      background: linear-gradient(
+        to top,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.54) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      box-shadow: inset 0 -6px 9px -7px rgba(15, 23, 42, 0.24);
     }
 
     .unit-dropdown-menu.align-from {
@@ -462,6 +514,98 @@
     .unit-dd-item:hover .unit-dd-name,
     .unit-dd-item.dd-focused .unit-dd-name {
       color: #007aff;
+    }
+
+    /* Ocultar barras de desplazamiento en menús, desplegables y ayuda (reemplazadas por efecto de profundidad Opción 2) */
+    .modal-body::-webkit-scrollbar,
+    .unit-dropdown-menu::-webkit-scrollbar,
+    .help-popover-body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .modal-body,
+    .unit-dropdown-menu,
+    .help-popover-body {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    /* Efecto de profundidad dinámico (Opción 2: fade + sombra interior tenue + micro-escala en bordes) */
+    .modal-depth-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .modal-depth-overlay.visible {
+      opacity: 1;
+    }
+
+    .modal-depth-overlay.top {
+      top: 38px;
+      height: 28px;
+      background: linear-gradient(
+        to bottom,
+        rgba(242, 242, 247, 0.94) 0%,
+        rgba(242, 242, 247, 0.45) 48%,
+        rgba(242, 242, 247, 0) 100%
+      );
+      box-shadow: inset 0 7px 10px -8px rgba(15, 23, 42, 0.24);
+    }
+
+    .modal-depth-overlay.bottom {
+      bottom: 0;
+      height: 32px;
+      background: linear-gradient(
+        to top,
+        rgba(242, 242, 247, 0.96) 0%,
+        rgba(242, 242, 247, 0.52) 52%,
+        rgba(242, 242, 247, 0) 100%
+      );
+      box-shadow: inset 0 -8px 11px -8px rgba(15, 23, 42, 0.26);
+    }
+
+    /* Barra de desplazamiento limpia tipo iOS sin flechas para el historial */
+    #history::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    #history::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    #history::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 4px 0;
+    }
+
+    #history::-webkit-scrollbar-thumb {
+      background: rgba(60, 60, 67, 0.28);
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      background-clip: content-box;
+    }
+
+    #history::-webkit-scrollbar-thumb:hover {
+      background: rgba(60, 60, 67, 0.46);
+      border: 1.5px solid transparent;
+      background-clip: content-box;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      #history {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(60, 60, 67, 0.3) transparent;
+      }
     }
 
     .keypad-chassis,
@@ -1861,7 +2005,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v2.12</span>
+              Scratchpad <span id="app-version" class="version-tag">v2.15</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -1897,6 +2041,8 @@
             </button>
           </div>
           <div class="modal-body" id="modal-body"></div>
+          <div id="modal-depth-top" class="modal-depth-overlay top" aria-hidden="true"></div>
+          <div id="modal-depth-bottom" class="modal-depth-overlay bottom" aria-hidden="true"></div>
 
           <!-- Ventanita Emergente de Ayuda (ctrl + opción final) -->
           <div id="help-popover-overlay" role="dialog" aria-modal="true" aria-labelledby="help-popover-title-text">
@@ -2432,7 +2578,7 @@
 
   <script>
     // Versión actual de la aplicación (v2.xx para mejoras incrementales)
-    const APP_VERSION = 'v2.12';
+    const APP_VERSION = 'v2.15';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -3573,10 +3719,82 @@
       closeHelpPopover();
     });
 
+    const modalDepthTopEl = document.getElementById('modal-depth-top');
+    const modalDepthBottomEl = document.getElementById('modal-depth-bottom');
+    let modalDepthRafId = 0;
+
+    function applyEdgeMicroDepth(container, items, hasTop, hasBot, zone = 38) {
+      if (!items.length) return;
+      if (!hasTop && !hasBot) {
+        items.forEach((el) => {
+          if (el.style.transform) el.style.transform = '';
+          if (el.style.opacity) el.style.opacity = '';
+        });
+        return;
+      }
+      const cRect = container.getBoundingClientRect();
+      if (cRect.height <= 0) return;
+      items.forEach((el) => {
+        const er = el.getBoundingClientRect();
+        const center = (er.top + er.bottom) / 2;
+        let edgeFactor = 0;
+        if (hasTop && center - cRect.top < zone) {
+          edgeFactor = Math.max(edgeFactor, 1 - Math.max(0, center - cRect.top) / zone);
+        }
+        if (hasBot && cRect.bottom - center < zone) {
+          edgeFactor = Math.max(edgeFactor, 1 - Math.max(0, cRect.bottom - center) / zone);
+        }
+        if (edgeFactor > 0.01) {
+          const scale = 1 - 0.045 * edgeFactor;
+          const op = 1 - 0.34 * edgeFactor;
+          el.style.transformOrigin = 'center center';
+          el.style.transform = `scale(${scale.toFixed(4)})`;
+          el.style.opacity = op.toFixed(3);
+        } else {
+          if (el.style.transform) el.style.transform = '';
+          if (el.style.opacity) el.style.opacity = '';
+        }
+      });
+    }
+
+    function updateModalScrollDepth() {
+      modalDepthRafId = 0;
+      if (!modalNav.isOpen || !modalBodyEl) {
+        modalDepthTopEl?.classList.remove('visible');
+        modalDepthBottomEl?.classList.remove('visible');
+        return;
+      }
+      const hasTop = modalBodyEl.scrollTop > 2;
+      const hasBot = modalBodyEl.scrollTop + modalBodyEl.clientHeight < modalBodyEl.scrollHeight - 2;
+      modalDepthTopEl?.classList.toggle('visible', hasTop);
+      modalDepthBottomEl?.classList.toggle('visible', hasBot);
+
+      // Aplicar micro-profundidad (escala + opacidad) a filas de listas/cuadrículas verticales (no a asistentes horizontales)
+      const listItems = Array.from(
+        modalBodyEl.querySelectorAll('.menu-list:not(.matrix-menu) > .menu-row, .palette-grid > .palette-cell')
+      );
+      applyEdgeMicroDepth(modalBodyEl, listItems, hasTop, hasBot, 38);
+    }
+
+    function scheduleModalScrollDepth() {
+      if (modalDepthRafId) return;
+      if (typeof requestAnimationFrame === 'function') {
+        modalDepthRafId = requestAnimationFrame(updateModalScrollDepth);
+      } else {
+        updateModalScrollDepth();
+      }
+    }
+
+    modalBodyEl.addEventListener('scroll', scheduleModalScrollDepth, { passive: true });
+    window.addEventListener('resize', () => {
+      if (modalNav.isOpen) scheduleModalScrollDepth();
+    }, { passive: true });
+
     function openModal(title, renderFn, options = {}) {
       closeHelpPopover();
       modalTitleEl.textContent = title;
       modalBodyEl.innerHTML = '';
+      modalBodyEl.scrollTop = 0;
       modalNav.isOpen = true;
       mf.readOnly = true;
       try {
@@ -3603,11 +3821,16 @@
       modalNav.focusIndex = Math.min(options.initialIndex || 0, Math.max(0, modalNav.items.length - 1));
       updateModalFocus();
       updateEntryActiveState();
+      updateModalScrollDepth();
+      scheduleModalScrollDepth();
     }
 
     function closeModal() {
       closeHelpPopover();
       modalEl.classList.remove('open');
+      modalDepthTopEl?.classList.remove('visible');
+      modalDepthBottomEl?.classList.remove('visible');
+      modalBodyEl.scrollTop = 0;
       modalNav.isOpen = false;
       mf.readOnly = false;
       modalNav.items = [];
@@ -3639,6 +3862,8 @@
       if (typeof modalNav.onFocusChange === 'function') {
         modalNav.onFocusChange();
       }
+      updateModalScrollDepth();
+      scheduleModalScrollDepth();
     }
 
     function moveModalFocus(dir, source = 'arrow') {
@@ -5470,8 +5695,52 @@
         ]
       },
       {
-        id: 'temperature',
+        id: 'force',
         shortcut: '3',
+        name: 'Fuerza',
+        preview: 'N, kgf, lbf, dyn',
+        baseUnit: 'N',
+        defaultFrom: 'N',
+        defaultTo: 'lbf',
+        iconSvg: menuIcon('<path d="M3.6 10h9.6M10.2 6.4L14.2 10l-4 3.6" stroke-width="2"/><line x1="16.2" y1="5.2" x2="16.2" y2="14.8" stroke-width="2"/>', 'dark'),
+        units: [
+          { id: 'mN', symbol: 'mN', label: 'Milinewton', factor: 0.001 },
+          { id: 'N', symbol: 'N', label: 'Newton', factor: 1 },
+          { id: 'kN', symbol: 'kN', label: 'Kilonewton', factor: 1000 },
+          { id: 'MN', symbol: 'MN', label: 'Meganewton', factor: 1e6 },
+          { id: 'dyn', symbol: 'dyn', label: 'Dina (CGS)', factor: 1e-5 },
+          { id: 'gf', symbol: 'gf', label: 'Gramo-fuerza', factor: 0.00980665 },
+          { id: 'kgf', symbol: 'kgf', label: 'Kilogramo-fuerza', factor: 9.80665 },
+          { id: 'tf', symbol: 'tf', label: 'Tonelada-fuerza', factor: 9806.65 },
+          { id: 'pdl', symbol: 'pdl', label: 'Poundal', factor: 0.138254954376 },
+          { id: 'ozf', symbol: 'ozf', label: 'Onza-fuerza', factor: 0.27801385095378125 },
+          { id: 'lbf', symbol: 'lbf', label: 'Libra-fuerza', factor: 4.4482216152605 },
+          { id: 'kip', symbol: 'kip', label: 'Kilolibra-fuerza', factor: 4448.2216152605 }
+        ]
+      },
+      {
+        id: 'pressure',
+        shortcut: '4',
+        name: 'Presión',
+        preview: 'Pa, bar, atm, psi',
+        baseUnit: 'Pa',
+        defaultFrom: 'atm',
+        defaultTo: 'kPa',
+        iconSvg: menuIcon('<circle cx="10" cy="10" r="6.6" stroke-width="1.75"/><path d="M10 10L13.2 6.8" stroke-width="1.9"/><circle cx="10" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M6.4 13.4h7.2" stroke-width="1.3" stroke-opacity="0.6"/>', 'dark'),
+        units: [
+          { id: 'Pa', symbol: 'Pa', label: 'Pascal', factor: 1 },
+          { id: 'kPa', symbol: 'kPa', label: 'Kilopascal', factor: 1000 },
+          { id: 'MPa', symbol: 'MPa', label: 'Megapascal', factor: 1e6 },
+          { id: 'mbar', symbol: 'mbar', label: 'Milibar', factor: 100 },
+          { id: 'bar', symbol: 'bar', label: 'Bar', factor: 1e5 },
+          { id: 'atm', symbol: 'atm', label: 'Atmósfera', factor: 101325 },
+          { id: 'psi', symbol: 'psi', label: 'PSI', factor: 6894.757293168361 },
+          { id: 'mmHg', symbol: 'mmHg', label: 'Torr / mmHg', factor: 101325 / 760 }
+        ]
+      },
+      {
+        id: 'temperature',
+        shortcut: '5',
         name: 'Temperatura',
         preview: '°C, °F, K, °R',
         defaultFrom: 'C',
@@ -5487,7 +5756,7 @@
       },
       {
         id: 'time',
-        shortcut: '4',
+        shortcut: '6',
         name: 'Tiempo',
         preview: 's, min, h, d',
         baseUnit: 's',
@@ -5505,7 +5774,7 @@
       },
       {
         id: 'speed',
-        shortcut: '5',
+        shortcut: '7',
         name: 'Velocidad',
         preview: 'm/s, km/h, mph',
         baseUnit: 'm/s',
@@ -5522,7 +5791,7 @@
       },
       {
         id: 'area',
-        shortcut: '6',
+        shortcut: '8',
         name: 'Área',
         preview: 'm², ha, ft², acre',
         baseUnit: 'm²',
@@ -5543,7 +5812,7 @@
       },
       {
         id: 'volume',
-        shortcut: '7',
+        shortcut: '9',
         name: 'Volumen',
         preview: 'mL, L, m³, gal',
         baseUnit: 'L',
@@ -5564,28 +5833,8 @@
         ]
       },
       {
-        id: 'pressure',
-        shortcut: '8',
-        name: 'Presión',
-        preview: 'Pa, bar, atm, psi',
-        baseUnit: 'Pa',
-        defaultFrom: 'atm',
-        defaultTo: 'kPa',
-        iconSvg: menuIcon('<circle cx="10" cy="10" r="6.6" stroke-width="1.75"/><path d="M10 10L13.2 6.8" stroke-width="1.9"/><circle cx="10" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M6.4 13.4h7.2" stroke-width="1.3" stroke-opacity="0.6"/>', 'dark'),
-        units: [
-          { id: 'Pa', symbol: 'Pa', label: 'Pascal', factor: 1 },
-          { id: 'kPa', symbol: 'kPa', label: 'Kilopascal', factor: 1000 },
-          { id: 'MPa', symbol: 'MPa', label: 'Megapascal', factor: 1e6 },
-          { id: 'mbar', symbol: 'mbar', label: 'Milibar', factor: 100 },
-          { id: 'bar', symbol: 'bar', label: 'Bar', factor: 1e5 },
-          { id: 'atm', symbol: 'atm', label: 'Atmósfera', factor: 101325 },
-          { id: 'psi', symbol: 'psi', label: 'PSI', factor: 6894.757293168361 },
-          { id: 'mmHg', symbol: 'mmHg', label: 'Torr / mmHg', factor: 101325 / 760 }
-        ]
-      },
-      {
         id: 'energy',
-        shortcut: '9',
+        shortcut: 'a',
         name: 'Energía',
         preview: 'J, kcal, kWh, eV',
         baseUnit: 'J',
@@ -5606,7 +5855,7 @@
       },
       {
         id: 'power',
-        shortcut: 'a',
+        shortcut: 'b',
         name: 'Potencia',
         preview: 'W, kW, hp, CV',
         baseUnit: 'W',
@@ -5624,7 +5873,7 @@
       },
       {
         id: 'data',
-        shortcut: 'b',
+        shortcut: 'c',
         name: 'Datos',
         preview: 'B, MB, GB, GiB',
         baseUnit: 'B',
@@ -5646,7 +5895,7 @@
       },
       {
         id: 'angle',
-        shortcut: 'c',
+        shortcut: 'd',
         name: 'Ángulo',
         preview: '°, rad, grad, rev',
         baseUnit: 'rad',
@@ -5662,7 +5911,7 @@
       },
       {
         id: 'fuel',
-        shortcut: 'd',
+        shortcut: 'e',
         name: 'Consumo',
         preview: 'L/100km, km/L, mpg',
         defaultFrom: 'L100',
@@ -5802,9 +6051,26 @@
       return str;
     }
 
+    function formatUnitSymbolLatex(unit) {
+      const sym = String(unit?.symbol || '');
+      if (sym === '°') return '{}^{\\circ}';
+      if (sym.startsWith('°')) {
+        return `{}^{\\circ}\\mathrm{${sym.slice(1)}}`;
+      }
+      if (sym.endsWith('²')) {
+        return `\\mathrm{${sym.slice(0, -1).replace(/ /g, '\\,')}}^{2}`;
+      }
+      if (sym.endsWith('³')) {
+        return `\\mathrm{${sym.slice(0, -1).replace(/ /g, '\\,')}}^{3}`;
+      }
+      return `\\mathrm{${sym.replace(/ /g, '\\,')}}`;
+    }
+
     function buildUnitGeneralFormulaLatex(cat, from, to) {
+      const src = formatUnitSymbolLatex(from);
+      const dst = formatUnitSymbolLatex(to);
       if (from.id === to.id) {
-        return 'y = x';
+        return `${dst} = ${src}`;
       }
       if (cat.id === 'temperature') {
         const tempFormulas = {
@@ -5827,18 +6093,18 @@
       }
       if (cat.id === 'angle') {
         const angleFormulas = {
-          'deg->rad': 'y = x\\cdot \\dfrac{\\pi}{180}',
-          'rad->deg': 'y = x\\cdot \\dfrac{180}{\\pi}',
-          'grad->rad': 'y = x\\cdot \\dfrac{\\pi}{200}',
-          'rad->grad': 'y = x\\cdot \\dfrac{200}{\\pi}',
-          'deg->grad': 'y = x\\cdot \\dfrac{10}{9}',
-          'grad->deg': 'y = x\\cdot \\dfrac{9}{10}',
-          'deg->rev': 'y = \\dfrac{x}{360}',
-          'rev->deg': 'y = 360\\cdot x',
-          'rad->rev': 'y = \\dfrac{x}{2\\pi}',
-          'rev->rad': 'y = 2\\pi\\cdot x',
-          'grad->rev': 'y = \\dfrac{x}{400}',
-          'rev->grad': 'y = 400\\cdot x'
+          'deg->rad': `${dst} = ${src}\\cdot \\dfrac{\\pi}{180}`,
+          'rad->deg': `${dst} = ${src}\\cdot \\dfrac{180}{\\pi}`,
+          'grad->rad': `${dst} = ${src}\\cdot \\dfrac{\\pi}{200}`,
+          'rad->grad': `${dst} = ${src}\\cdot \\dfrac{200}{\\pi}`,
+          'deg->grad': `${dst} = ${src}\\cdot \\dfrac{10}{9}`,
+          'grad->deg': `${dst} = ${src}\\cdot \\dfrac{9}{10}`,
+          'deg->rev': `${dst} = \\dfrac{${src}}{360}`,
+          'rev->deg': `${dst} = 360\\cdot ${src}`,
+          'rad->rev': `${dst} = \\dfrac{${src}}{2\\pi}`,
+          'rev->rad': `${dst} = 2\\pi\\cdot ${src}`,
+          'grad->rev': `${dst} = \\dfrac{${src}}{400}`,
+          'rev->grad': `${dst} = 400\\cdot ${src}`
         };
         if (angleFormulas[`${from.id}->${to.id}`]) {
           return angleFormulas[`${from.id}->${to.id}`];
@@ -5851,18 +6117,18 @@
           'L100->mpgUK': '282.4809', 'mpgUK->L100': '282.4809'
         };
         const k = fuelInv[`${from.id}->${to.id}`];
-        if (k) return `y = \\dfrac{${k}}{x}`;
+        if (k) return `${dst} = \\dfrac{${k}}{${src}}`;
         const factor = to.fromBase(1) / from.fromBase(1);
         if (factor < 1) {
-          return `y = \\dfrac{x}{${formatUnitFormulaLatexNum(1 / factor)}}`;
+          return `${dst} = \\dfrac{${src}}{${formatUnitFormulaLatexNum(1 / factor)}}`;
         }
-        return `y = x\\cdot ${formatUnitFormulaLatexNum(factor)}`;
+        return `${dst} = ${src}\\cdot ${formatUnitFormulaLatexNum(factor)}`;
       }
       const ratio = from.factor / to.factor;
       if (ratio < 1 && ratio >= 1e-6) {
-        return `y = \\dfrac{x}{${formatUnitFormulaLatexNum(1 / ratio)}}`;
+        return `${dst} = \\dfrac{${src}}{${formatUnitFormulaLatexNum(1 / ratio)}}`;
       }
-      return `y = x\\cdot ${formatUnitFormulaLatexNum(ratio)}`;
+      return `${dst} = ${src}\\cdot ${formatUnitFormulaLatexNum(ratio)}`;
     }
 
     function openUnitConverterModal(catIdx = unitConverterState.catIdx, preserveUnits = false) {
@@ -6057,7 +6323,18 @@
           swapWrap.appendChild(swapBtn);
           topWrap.appendChild(swapWrap);
 
-          // Recuadro con fórmula de conversión general en KaTeX (fracciones verticales)
+          // Control 4 (Tab 5): Botón único Historial ↵ justo debajo de Invertir unidades (siempre visible en móvil)
+          const historyBtn = document.createElement('div');
+          historyBtn.className = 'menu-row unit-history-pill';
+          historyBtn.id = 'unit-history-btn';
+          historyBtn.textContent = 'Historial ↵';
+          historyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            commitToHistory();
+          });
+          topWrap.appendChild(historyBtn);
+
+          // Recuadro con fórmula de conversión general en KaTeX (fracciones verticales) debajo de Historial
           const formulaCard = document.createElement('div');
           formulaCard.className = 'unit-formula-card';
           const formulaMath = document.createElement('div');
@@ -6070,28 +6347,45 @@
           formulaCard.appendChild(formulaWarn);
           topWrap.appendChild(formulaCard);
 
-          // Control 4 (Tab 5): Botón único Historial ↵ (sin botón Fórmula y sin texto de asistencia)
-          const historyBtn = document.createElement('div');
-          historyBtn.className = 'menu-row unit-history-pill';
-          historyBtn.id = 'unit-history-btn';
-          historyBtn.textContent = 'Historial ↵';
-          historyBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            commitToHistory();
-          });
-
-          // Lista desplegable explorable hacia abajo
+          // Lista desplegable explorable hacia abajo (con efecto de profundidad Opción 2 sin barra lateral)
           const dropdownEl = document.createElement('div');
           dropdownEl.className = 'unit-dropdown-menu';
           dropdownEl.id = 'unit-dropdown-menu';
+          const dropdownScrollEl = document.createElement('div');
+          dropdownScrollEl.className = 'unit-dropdown-scroll';
+          const dropdownDepthTop = document.createElement('div');
+          dropdownDepthTop.className = 'unit-dd-depth top';
+          const dropdownDepthBot = document.createElement('div');
+          dropdownDepthBot.className = 'unit-dd-depth bottom';
+          dropdownEl.appendChild(dropdownScrollEl);
+          dropdownEl.appendChild(dropdownDepthTop);
+          dropdownEl.appendChild(dropdownDepthBot);
 
           root.appendChild(topWrap);
-          root.appendChild(historyBtn);
           root.appendChild(dropdownEl);
           body.appendChild(root);
 
           const fromSymEl = fromSelect.querySelector('#unit-from-sym');
           const toSymEl = toSelect.querySelector('#unit-to-sym');
+
+          const updateDropdownDepth = () => {
+            if (!openDropdown) {
+              dropdownDepthTop.classList.remove('visible');
+              dropdownDepthBot.classList.remove('visible');
+              return;
+            }
+            const hasTop = dropdownScrollEl.scrollTop > 2;
+            const hasBot = dropdownScrollEl.scrollTop + dropdownScrollEl.clientHeight < dropdownScrollEl.scrollHeight - 2;
+            dropdownDepthTop.classList.toggle('visible', hasTop);
+            dropdownDepthBot.classList.toggle('visible', hasBot);
+            const ddItems = Array.from(dropdownScrollEl.querySelectorAll('.unit-dd-item'));
+            applyEdgeMicroDepth(dropdownScrollEl, ddItems, hasTop, hasBot, 28);
+          };
+
+          dropdownScrollEl.addEventListener('scroll', () => {
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateDropdownDepth);
+            else updateDropdownDepth();
+          }, { passive: true });
 
           const renderDropdown = () => {
             dropdownEl.classList.toggle('open', Boolean(openDropdown));
@@ -6100,12 +6394,14 @@
             fromSelect.classList.toggle('is-open', openDropdown === 'from');
             toSelect.classList.toggle('is-open', openDropdown === 'to');
             if (!openDropdown) {
-              dropdownEl.innerHTML = '';
+              dropdownScrollEl.innerHTML = '';
+              dropdownDepthTop.classList.remove('visible');
+              dropdownDepthBot.classList.remove('visible');
               return;
             }
             const activeId = openDropdown === 'from' ? unitConverterState.fromId : unitConverterState.toId;
-            const prevScroll = dropdownEl.scrollTop;
-            dropdownEl.innerHTML = '';
+            const prevScroll = dropdownScrollEl.scrollTop;
+            dropdownScrollEl.innerHTML = '';
             cat.units.forEach((u, idx) => {
               const item = document.createElement('div');
               item.className = 'unit-dd-item';
@@ -6117,11 +6413,12 @@
                 e.stopPropagation();
                 pickDropdownUnit(idx);
               });
-              dropdownEl.appendChild(item);
+              dropdownScrollEl.appendChild(item);
             });
-            dropdownEl.scrollTop = prevScroll;
-            const focusedDd = dropdownEl.querySelector('.unit-dd-item.dd-focused');
+            dropdownScrollEl.scrollTop = prevScroll;
+            const focusedDd = dropdownScrollEl.querySelector('.unit-dd-item.dd-focused');
             if (focusedDd) focusedDd.scrollIntoView({ block: 'nearest' });
+            updateDropdownDepth();
           };
 
           updateUI = () => {
@@ -6158,6 +6455,7 @@
             // Fórmula general de conversión en KaTeX con fracciones verticales
             const formulaLatex = buildUnitGeneralFormulaLatex(cat, from, to);
             formulaMath.dataset.formulaLatex = formulaLatex;
+            formulaMath.style.fontSize = '';
             if (window.katex) {
               try {
                 katex.render(formulaLatex, formulaMath, { macros: KATEX_MACROS, throwOnError: false, displayMode: false });
@@ -6166,6 +6464,11 @@
               }
             } else {
               formulaMath.textContent = formulaLatex;
+            }
+            const cardW = formulaCard.clientWidth ? formulaCard.clientWidth - 22 : 0;
+            if (cardW > 0 && formulaMath.scrollWidth > cardW) {
+              const scale = Math.max(0.72, cardW / formulaMath.scrollWidth);
+              formulaMath.style.fontSize = `${(0.88 * scale).toFixed(3)}rem`;
             }
 
             // Resultado en vivo en la casilla derecha (solo lectura)
@@ -7743,7 +8046,7 @@
           modalNav.onDigit(Number(e.key));
           return;
         }
-        if (modalNav.mode === 'list' && !e.altKey && /^[1-9a-dA-D]$/.test(e.key)) {
+        if (modalNav.mode === 'list' && !e.altKey && /^[1-9a-eA-E]$/.test(e.key)) {
           const match = modalNav.items.find((it) => it.dataset.shortcut === e.key.toLowerCase());
           if (match) {
             e.preventDefault();
