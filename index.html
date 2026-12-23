@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Scratchpad" />
-  <link rel="manifest" href="./manifest.json?v=v2.21" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=v2.21" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=v2.21" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=v2.21" />
+  <link rel="manifest" href="./manifest.json?v=v2.22" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=v2.22" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=v2.22" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=v2.22" />
   <title>Scratchpad</title>
   <script>
     try {
@@ -994,6 +994,44 @@
 
     #lcd-modal-bg.open {
       display: block;
+    }
+
+    @keyframes modalBgFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes modalOpenBloom {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes modalCloseBloom {
+      from { opacity: 1; transform: scale(1); }
+      to   { opacity: 0; transform: scale(0.955); }
+    }
+
+    #lcd-modal-bg.modal-anim-open {
+      animation: modalBgFadeIn 180ms ease both;
+      will-change: opacity;
+    }
+
+    #lcd-modal.modal-anim-open {
+      animation: modalOpenBloom 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .modal-close-ghost {
+      position: absolute;
+      inset: 0;
+      background: #f5f5f8;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      transform-origin: center center;
+      animation: modalCloseBloom 165ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
     }
 
     #lcd-modal-ghost-layer {
@@ -2287,7 +2325,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v2.21</span>
+              Scratchpad <span id="app-version" class="version-tag">v2.22</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -2879,7 +2917,7 @@
 
   <script>
     // Versión actual de la aplicación (v2.xx para mejoras incrementales)
-    const APP_VERSION = 'v2.21';
+    const APP_VERSION = 'v2.22';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -4277,7 +4315,8 @@
         modalGhostLayerEl.innerHTML = '';
         modalGhostLayerEl.classList.remove('pop-above');
       }
-      modalEl.classList.remove('is-transitioning');
+      modalBgEl?.classList.remove('modal-anim-open');
+      modalEl.classList.remove('is-transitioning', 'modal-anim-open');
       modalBodyEl.classList.remove('modal-anim-fwd-in', 'modal-anim-bck-in');
       modalTitleEl.classList.remove('title-anim-fwd', 'title-anim-bck');
     }
@@ -4360,13 +4399,34 @@
         modalBodyEl.classList.add(transDir === 'forward' ? 'modal-anim-fwd-in' : 'modal-anim-bck-in');
         modalTitleEl.classList.add(transDir === 'forward' ? 'title-anim-fwd' : 'title-anim-bck');
         modalTransTimer = setTimeout(clearModalTransition, 265);
+      } else if (!wasOpen && options.animateOpen !== false) {
+        void modalEl.offsetWidth;
+        modalBgEl?.classList.add('modal-anim-open');
+        modalEl.classList.add('modal-anim-open');
+        modalTransTimer = setTimeout(clearModalTransition, 225);
       }
     }
 
-    function closeModal() {
+    function closeModal(options = {}) {
+      const wasOpen = modalNav.isOpen;
+      const prevScrollTop = modalBodyEl.scrollTop;
       closeHelpPopover();
       cancelSmoothScroll(modalBodyEl);
       clearModalTransition();
+
+      if (wasOpen && options.animate !== false && modalGhostLayerEl && modalBodyEl.childNodes.length > 0) {
+        const closeGhost = modalEl.cloneNode(true);
+        closeGhost.querySelector('#help-popover-overlay')?.remove();
+        closeGhost.removeAttribute('id');
+        closeGhost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+        closeGhost.setAttribute('aria-hidden', 'true');
+        closeGhost.className = 'modal-close-ghost';
+        modalGhostLayerEl.appendChild(closeGhost);
+        const ghostBody = closeGhost.querySelector('.modal-body');
+        if (ghostBody) ghostBody.scrollTop = prevScrollTop;
+        modalTransTimer = setTimeout(clearModalTransition, 185);
+      }
+
       modalBgEl?.classList.remove('open');
       modalEl.classList.remove('open');
       lcdScreenEl?.classList.remove('modal-open', 'help-open');
