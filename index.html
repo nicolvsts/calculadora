@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Scratchpad" />
-  <link rel="manifest" href="./manifest.json?v=v2.20" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=v2.20" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=v2.20" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=v2.20" />
+  <link rel="manifest" href="./manifest.json?v=v2.21" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=v2.21" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=v2.21" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=v2.21" />
   <title>Scratchpad</title>
   <script>
     try {
@@ -1008,6 +1008,17 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* En Pop (retroceso con esc/↩/◄), la hoja saliente va ENCIMA del cuerpo pero DEBAJO del encabezado fijo (63px) */
+    #lcd-modal-ghost-layer.pop-above {
+      top: 63px;
+      z-index: 31;
+      border-radius: 0;
+    }
+
+    #lcd-modal-ghost-layer.pop-above .modal-body-ghost {
+      top: -63px;
+    }
+
     /* Menús Emergentes / Paletas Oficiales dentro del LCD — iPadOS 26 Liquid Glass v2.19 */
     #lcd-modal {
       position: absolute;
@@ -1180,25 +1191,25 @@
       font-size: 0.84rem;
     }
 
-    /* Transiciones Push / Pop iOS Nativo al entrar y volver en categorías (Opción A · 230 ms) */
+    /* Transiciones Push / Pop iOS Nativo con hoja opaca sin efecto fantasma (v2.21 · 240 ms) */
     @keyframes modalPushIn {
-      from { transform: translateX(30%); opacity: 0; }
-      to   { transform: translateX(0); opacity: 1; }
+      from { transform: translateX(100%); }
+      to   { transform: translateX(0); }
     }
 
     @keyframes modalPushOut {
-      from { transform: translateX(0); opacity: 1; }
-      to   { transform: translateX(-16%); opacity: 0; }
+      from { transform: translateX(0); filter: brightness(1); }
+      to   { transform: translateX(-24%); filter: brightness(0.94); }
     }
 
     @keyframes modalPopIn {
-      from { transform: translateX(-22%); opacity: 0; }
-      to   { transform: translateX(0); opacity: 1; }
+      from { transform: translateX(-24%); filter: brightness(0.94); }
+      to   { transform: translateX(0); filter: brightness(1); }
     }
 
     @keyframes modalPopOut {
-      from { transform: translateX(0); opacity: 1; }
-      to   { transform: translateX(28%); opacity: 0; }
+      from { transform: translateX(0); }
+      to   { transform: translateX(100%); }
     }
 
     @keyframes modalTitleFwd {
@@ -1214,33 +1225,37 @@
     .modal-body-ghost {
       z-index: 5;
       pointer-events: none;
-      will-change: transform, opacity;
+      will-change: transform;
     }
 
     .modal-body.modal-anim-fwd-in {
-      animation: modalPushIn 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: transform, opacity;
+      background: #f5f5f8;
+      box-shadow: -10px 0 24px rgba(15, 23, 42, 0.10);
+      animation: modalPushIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform;
     }
 
     .modal-body-ghost.modal-anim-fwd-out {
-      animation: modalPushOut 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: modalPushOut 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .modal-body.modal-anim-bck-in {
-      animation: modalPopIn 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: transform, opacity;
+      animation: modalPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform;
     }
 
     .modal-body-ghost.modal-anim-bck-out {
-      animation: modalPopOut 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      background: #f5f5f8;
+      box-shadow: -10px 0 24px rgba(15, 23, 42, 0.10);
+      animation: modalPopOut 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     #modal-title.title-anim-fwd {
-      animation: modalTitleFwd 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: modalTitleFwd 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     #modal-title.title-anim-bck {
-      animation: modalTitleBck 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: modalTitleBck 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     /* Ventanita Emergente de Ayuda — Opción A: Liquid Glass Azul Suave (v2.19) */
@@ -2272,7 +2287,7 @@
                 <circle cx="10" cy="14.2" r="1" fill="currentColor" stroke="none"/>
                 <circle cx="13" cy="14.2" r="1" fill="currentColor" stroke="none"/>
               </svg>
-              Scratchpad <span id="app-version" class="version-tag">v2.20</span>
+              Scratchpad <span id="app-version" class="version-tag">v2.21</span>
             </span>
             <span id="angle-indicator" class="status-pill" title="Alternar Radianes (RAD) / Grados (DEG)">RAD</span>
             <span class="status-pill">AUTO</span>
@@ -2864,7 +2879,7 @@
 
   <script>
     // Versión actual de la aplicación (v2.xx para mejoras incrementales)
-    const APP_VERSION = 'v2.20';
+    const APP_VERSION = 'v2.21';
     const versionEl = document.getElementById('app-version');
     if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -4258,7 +4273,10 @@
         clearTimeout(modalTransTimer);
         modalTransTimer = 0;
       }
-      if (modalGhostLayerEl) modalGhostLayerEl.innerHTML = '';
+      if (modalGhostLayerEl) {
+        modalGhostLayerEl.innerHTML = '';
+        modalGhostLayerEl.classList.remove('pop-above');
+      }
       modalEl.classList.remove('is-transitioning');
       modalBodyEl.classList.remove('modal-anim-fwd-in', 'modal-anim-bck-in');
       modalTitleEl.classList.remove('title-anim-fwd', 'title-anim-bck');
@@ -4284,15 +4302,20 @@
 
       clearModalTransition();
 
+      let ghostEl = null;
       if (wasOpen && (transDir === 'forward' || transDir === 'back') && modalBodyEl.childNodes.length > 0 && modalGhostLayerEl) {
-        const ghost = modalBodyEl.cloneNode(true);
-        ghost.removeAttribute('id');
-        ghost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-        ghost.setAttribute('aria-hidden', 'true');
-        ghost.className = `modal-body modal-body-ghost ${transDir === 'forward' ? 'modal-anim-fwd-out' : 'modal-anim-bck-out'}`;
-        modalGhostLayerEl.appendChild(ghost);
-        ghost.scrollTop = prevScrollTop;
-        modalEl.classList.add('is-transitioning');
+        ghostEl = modalBodyEl.cloneNode(true);
+        ghostEl.removeAttribute('id');
+        ghostEl.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+        ghostEl.setAttribute('aria-hidden', 'true');
+        ghostEl.className = 'modal-body modal-body-ghost';
+        if (transDir === 'back') {
+          modalGhostLayerEl.classList.add('pop-above');
+        } else {
+          modalEl.classList.add('is-transitioning');
+        }
+        modalGhostLayerEl.appendChild(ghostEl);
+        ghostEl.scrollTop = prevScrollTop;
       }
 
       modalTitleEl.textContent = title;
@@ -4331,9 +4354,12 @@
 
       if (wasOpen && (transDir === 'forward' || transDir === 'back')) {
         void modalBodyEl.offsetWidth;
+        if (ghostEl) {
+          ghostEl.classList.add(transDir === 'forward' ? 'modal-anim-fwd-out' : 'modal-anim-bck-out');
+        }
         modalBodyEl.classList.add(transDir === 'forward' ? 'modal-anim-fwd-in' : 'modal-anim-bck-in');
         modalTitleEl.classList.add(transDir === 'forward' ? 'title-anim-fwd' : 'title-anim-bck');
-        modalTransTimer = setTimeout(clearModalTransition, 250);
+        modalTransTimer = setTimeout(clearModalTransition, 265);
       }
     }
 
